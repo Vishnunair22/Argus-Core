@@ -1,0 +1,970 @@
+/**
+ * Argus Core - Analysis Results Page
+ * ===================================
+ * Redesigned with scanner animation, shimmer text, forensic glass theme.
+ * 
+ * States: Loading → Progress (scanner + shimmer) → Completed / Failed
+ */
+
+'use client';
+
+import { useEffect, useMemo, useCallback, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  ArrowLeft,
+  RefreshCw,
+  Download,
+  Share2,
+  AlertCircle,
+  CheckCircle2,
+  XCircle,
+  FileVideo,
+  FileAudio,
+  FileImage,
+  FileText,
+  Info,
+  Wifi,
+  WifiOff,
+  ArrowRight,
+  ScanLine,
+  Activity,
+  Database
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { ForensicBackground } from '@/components/ui/ForensicBackground';
+
+// Hooks
+import { useWebSocket } from '@/hooks/useWebSocket';
+import { useAnalysisDetail } from '@/hooks/useAnalysisDetail';
+import { useProgressStore, selectProgress, STAGE_LABELS } from '@/store/progressStore';
+import { useUploadStore } from '@/store/uploadStore';
+
+// Components
+import { AnalysisTimeline } from '@/components/analysis/AnalysisTimeline';
+import { XAIExplanationPanel } from '@/components/xai';
+
+// Types
+import type { AnalysisStatus, Verdict, TrustScore } from '@/types/analysis';
+
+// ============== TYPES ==============
+
+interface AnalysisPageProps {
+  params: {
+    id: string;
+  };
+}
+
+// ============== VERDICT CONFIG ==============
+
+interface VerdictConfig {
+  label: string;
+  description: string;
+  color: string;
+  bgColor: string;
+  borderColor: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+const VERDICT_CONFIGS: Record<Verdict, VerdictConfig> = {
+  authentic: {
+    label: 'Authentic',
+    description: 'High confidence that this content is authentic',
+    color: 'text-green-400',
+    bgColor: 'bg-green-500/10',
+    borderColor: 'border-green-500/30',
+    icon: CheckCircle2,
+  },
+  likely_authentic: {
+    label: 'Likely Authentic',
+    description: 'Content appears authentic with minor concerns',
+    color: 'text-lime-400',
+    bgColor: 'bg-lime-500/10',
+    borderColor: 'border-lime-500/30',
+    icon: CheckCircle2,
+  },
+  uncertain: {
+    label: 'Uncertain',
+    description: 'Analysis inconclusive - manual review recommended',
+    color: 'text-yellow-400',
+    bgColor: 'bg-yellow-500/10',
+    borderColor: 'border-yellow-500/30',
+    icon: AlertCircle,
+  },
+  likely_fake: {
+    label: 'Likely Fake',
+    description: 'Content shows signs of manipulation',
+    color: 'text-orange-400',
+    bgColor: 'bg-orange-500/10',
+    borderColor: 'border-orange-500/30',
+    icon: AlertCircle,
+  },
+  fake: {
+    label: 'Fake',
+    description: 'High confidence that this content is manipulated',
+    color: 'text-red-400',
+    bgColor: 'bg-red-500/10',
+    borderColor: 'border-red-500/30',
+    icon: XCircle,
+  },
+};
+
+// ============== HELPERS ==============
+
+function getScoreColor(score: number): string {
+  if (score >= 80) return 'text-green-400';
+  if (score >= 60) return 'text-lime-400';
+  if (score >= 40) return 'text-yellow-400';
+  if (score >= 20) return 'text-orange-400';
+  return 'text-red-400';
+}
+
+function getScoreBarColor(score: number): string {
+  if (score >= 80) return 'from-green-500 to-emerald-400';
+  if (score >= 60) return 'from-lime-500 to-green-400';
+  if (score >= 40) return 'from-yellow-500 to-amber-400';
+  if (score >= 20) return 'from-orange-500 to-amber-400';
+  return 'from-red-500 to-rose-400';
+}
+
+function formatDate(dateString: string | undefined): string {
+  if (!dateString) return 'N/A';
+  try { return new Date(dateString).toLocaleString(); } catch { return dateString; }
+}
+
+function formatDuration(seconds: number | undefined): string {
+  if (seconds === undefined) return 'N/A';
+  if (seconds < 60) return `${seconds.toFixed(1)}s`;
+  const mins = Math.floor(seconds / 60);
+  const secs = (seconds % 60).toFixed(0);
+  return `${mins}m ${secs}s`;
+}
+
+// ============== SHIMMER TEXT COMPONENT ==============
+
+function ShimmerText({ text, className = '' }: { text: string; className?: string }) {
+  return (
+    <span className={`relative inline-block ${className}`}>
+      <motion.span
+        animate={{ opacity: [0.4, 1, 0.4] }}
+        transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }}
+        className="text-argus-accent-cyan drop-shadow-[0_0_8px_rgba(56,189,248,0.6)]"
+      >
+        {text}
+      </motion.span>
+    </span>
+  );
+}
+
+// ============== SCANNER PREVIEW COMPONENT ==============
+
+function ScannerPreview({ preview, fileType }: { preview: string | null; fileType?: string | null }) {
+  const isVideo = fileType?.startsWith('video/');
+
+  return (
+    <div className="relative w-full max-w-md mx-auto aspect-video rounded-2xl overflow-hidden border border-white/10 bg-slate-900/50 shadow-[0_0_40px_-10px_rgba(56,189,248,0.15)]">
+      {/* File Preview */}
+      {preview ? (
+        isVideo ? (
+          <video
+            src={preview}
+            className="w-full h-full object-cover opacity-70"
+            autoPlay
+            loop
+            muted
+            playsInline
+          />
+        ) : (
+          <img
+            src={preview}
+            alt="File preview"
+            className="w-full h-full object-cover opacity-70"
+          />
+        )
+      ) : (
+        <div className="w-full h-full flex items-center justify-center bg-slate-900/80">
+          <ScanLine size={48} className="text-slate-700" />
+        </div>
+      )}
+
+      {/* Scanner Line - sweeps top to bottom */}
+      <motion.div
+        animate={{ top: ['0%', '95%', '0%'] }}
+        transition={{ repeat: Infinity, duration: 3, ease: 'easeInOut' }}
+        className="absolute left-0 right-0 h-0.5 z-10"
+      >
+        <div className="w-full h-px bg-argus-accent-cyan shadow-[0_0_15px_4px_rgba(56,189,248,0.8),0_0_40px_8px_rgba(56,189,248,0.3)]" />
+        {/* Glow area below line */}
+        <div className="w-full h-8 bg-gradient-to-b from-argus-accent-cyan/20 to-transparent" />
+      </motion.div>
+
+      {/* Corner brackets */}
+      <div className="absolute top-2 left-2 w-4 h-4 border-l-2 border-t-2 border-argus-accent-cyan/50" />
+      <div className="absolute top-2 right-2 w-4 h-4 border-r-2 border-t-2 border-argus-accent-cyan/50" />
+      <div className="absolute bottom-2 left-2 w-4 h-4 border-l-2 border-b-2 border-argus-accent-cyan/50" />
+      <div className="absolute bottom-2 right-2 w-4 h-4 border-r-2 border-b-2 border-argus-accent-cyan/50" />
+
+      {/* Scanline overlay */}
+      <div className="absolute inset-0 pointer-events-none opacity-10 bg-[repeating-linear-gradient(0deg,transparent,transparent_2px,rgba(255,255,255,0.03)_2px,rgba(255,255,255,0.03)_4px)]" />
+
+      {/* SCANNING label */}
+      <motion.div
+        animate={{ opacity: [0.5, 1, 0.5] }}
+        transition={{ repeat: Infinity, duration: 1.5 }}
+        className="absolute top-3 right-3 px-2 py-0.5 bg-red-500/20 border border-red-500/40 rounded text-[10px] font-mono text-red-400 tracking-wider"
+      >
+        ● SCANNING
+      </motion.div>
+    </div>
+  );
+}
+
+// ============== NEON PROGRESS BAR ==============
+
+function NeonProgressBar({ progress, status }: { progress: number; status: string }) {
+  return (
+    <div className="w-full space-y-3">
+      <div className="flex items-center justify-between text-xs font-medium">
+        <ShimmerText text={status} />
+        <span className="text-white font-mono tabular-nums">{Math.round(progress)}%</span>
+      </div>
+      <div className="h-2 w-full bg-slate-800/80 border border-white/5 rounded-full overflow-hidden">
+        <motion.div
+          initial={{ width: 0 }}
+          animate={{ width: `${progress}%` }}
+          transition={{ duration: 0.6, ease: 'easeOut' }}
+          className="h-full rounded-full bg-gradient-to-r from-teal-500 via-cyan-500 to-argus-accent-cyan shadow-[0_0_20px_rgba(56,189,248,0.6)] relative"
+        >
+          <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full blur-[3px] opacity-80" />
+        </motion.div>
+      </div>
+    </div>
+  );
+}
+
+// ============== FORENSIC HEADER ==============
+
+function ForensicHeader({ analysisId }: { analysisId: string }) {
+  return (
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-background/80 backdrop-blur-xl">
+      <div className="container flex h-16 items-center justify-between">
+        <div className="flex items-center gap-4">
+          <Link href="/">
+            <motion.button
+              whileHover={{ x: -3 }}
+              whileTap={{ scale: 0.95 }}
+              className="flex items-center gap-2 text-sm text-muted-foreground hover:text-white transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back
+            </motion.button>
+          </Link>
+          <div className="hidden sm:block">
+            <h1 className="text-lg font-semibold">Analysis</h1>
+            <p className="text-[10px] text-slate-500 font-mono">{analysisId.slice(0, 12)}...</p>
+          </div>
+        </div>
+
+        <Link href="/">
+          <div className="flex items-center gap-2 font-bold text-lg">
+            <div className="relative w-6 h-6 flex items-center justify-center">
+              <div className="absolute inset-0 border border-argus-accent-cyan/30 rounded-full animate-[spin_10s_linear_infinite]" />
+              <div className="w-2 h-2 bg-argus-accent-cyan rounded-full shadow-[0_0_8px_rgba(56,189,248,0.8)]" />
+            </div>
+            <span className="font-mono tracking-tight">
+              ARGUS <span className="text-argus-accent-cyan">CORE</span>
+            </span>
+          </div>
+        </Link>
+      </div>
+    </header>
+  );
+}
+
+// ============== MAIN COMPONENT ==============
+
+export default function AnalysisPage({ params }: AnalysisPageProps) {
+  const { id: analysisId } = params;
+  const router = useRouter();
+  const { preview, file, reset } = useUploadStore();
+  const [showResults, setShowResults] = useState(false);
+
+  // Artificial delay to guarantee animation time
+  useEffect(() => {
+    const timer = setTimeout(() => setShowResults(true), 3000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // WebSocket
+  const { isConnected: wsConnected, error: wsError, reconnect: wsReconnect } = useWebSocket(analysisId);
+
+  // Progress Store
+  const progress = useProgressStore(selectProgress(analysisId));
+
+  // API Data
+  const { analysis, detail, isLoading, error: apiError, refetch, isComplete, isFailed, isInProgress } = useAnalysisDetail(analysisId);
+
+  // Current status
+  const currentStatus: AnalysisStatus = useMemo(() => {
+    if (progress.status && progress.status !== 'pending') return progress.status;
+    return analysis?.status || 'pending';
+  }, [progress.status, analysis?.status]);
+
+  // Verdict config
+  const verdictConfig = useMemo(() => {
+    const verdict = analysis?.verdict || detail?.verdict;
+    return verdict ? VERDICT_CONFIGS[verdict] : null;
+  }, [analysis?.verdict, detail?.verdict]);
+
+  // Trust score
+  const trustScore = useMemo(() => {
+    return analysis?.trust_score || detail?.trust_score;
+  }, [analysis?.trust_score, detail?.trust_score]);
+
+  // Progress percentage
+  const progressPercent = useMemo(() => {
+    return progress.progressPercent ?? 0;
+  }, [progress.progressPercent]);
+
+  // Progress status text
+  const progressStatusText = useMemo(() => {
+    if (progress.currentStage) {
+      const label = STAGE_LABELS[progress.currentStage as AnalysisStatus] || progress.currentStage;
+      return label;
+    }
+    return 'Initializing Argus Core...';
+  }, [progress.currentStage]);
+
+  // Handlers
+  const handleRefresh = useCallback(async () => {
+    await refetch();
+    if (!wsConnected) wsReconnect();
+  }, [refetch, wsConnected, wsReconnect]);
+
+  const handleDownloadReport = useCallback(() => {
+    const reportUrl = analysis?.report_url || detail?.report_url;
+    if (reportUrl) window.open(reportUrl, '_blank');
+  }, [analysis?.report_url, detail?.report_url]);
+
+  const handleShare = useCallback(() => {
+    if (navigator.share) {
+      navigator.share({
+        title: 'Argus Analysis Result',
+        text: `Deepfake analysis: ${verdictConfig?.label || 'Pending'}`,
+        url: window.location.href,
+      }).catch(() => { });
+    } else {
+      navigator.clipboard.writeText(window.location.href);
+    }
+  }, [verdictConfig]);
+
+  const handleHomeReset = useCallback(() => {
+    reset();
+    router.push('/');
+  }, [reset, router]);
+
+  // ============== LOADING STATE ==============
+
+  if (isLoading && !progress.status) {
+    return (
+      <div className="min-h-screen text-white relative" data-testid="analysis-page">
+        <ForensicBackground />
+        <div className="relative z-10">
+          <ForensicHeader analysisId={analysisId} />
+          <main className="container py-12">
+            <div className="mx-auto max-w-2xl text-center">
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ repeat: Infinity, duration: 2, ease: 'linear' }}
+                className="w-12 h-12 border-2 border-argus-accent-cyan/30 border-t-argus-accent-cyan rounded-full mx-auto mb-6"
+              />
+              <ShimmerText text="Loading analysis data..." className="text-sm" />
+            </div>
+          </main>
+        </div>
+      </div>
+    );
+  }
+
+  // ============== ERROR STATE ==============
+
+  if (apiError && !analysis && !progress.status) {
+    return (
+      <div className="min-h-screen text-white relative" data-testid="analysis-page">
+        <ForensicBackground />
+        <div className="relative z-10">
+          <ForensicHeader analysisId={analysisId} />
+          <main className="container py-12">
+            <div className="mx-auto max-w-lg">
+              <div className="glass-panel p-8 text-center">
+                <XCircle size={48} className="text-red-400 mx-auto mb-4" />
+                <h2 className="text-xl font-bold mb-2">Error Loading Analysis</h2>
+                <p className="text-sm text-slate-400 mb-6">{apiError.message || 'Failed to load analysis data.'}</p>
+                <div className="flex gap-3 justify-center">
+                  <Button variant="outline" size="sm" onClick={handleRefresh} className="gap-2 border-white/10 hover:bg-white/5">
+                    <RefreshCw className="h-4 w-4" /> Retry
+                  </Button>
+                  <Button size="sm" onClick={handleHomeReset} className="gap-2 bg-gradient-to-r from-cyan-500 to-teal-500">
+                    <ArrowLeft className="h-4 w-4" /> Go to Home
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    );
+  }
+
+  // ============== PROGRESS STATE — THE STAR ============== 
+
+  if (isInProgress || !showResults || (currentStatus !== 'completed' && currentStatus !== 'failed')) {
+    return (
+      <div className="min-h-screen text-white relative" data-testid="analysis-page">
+        <ForensicBackground />
+        <div className="relative z-10">
+          <ForensicHeader analysisId={analysisId} />
+
+          <main className="container py-8 md:py-12">
+            <div className="mx-auto max-w-2xl space-y-8" data-testid="analysis-progress">
+              {/* Title */}
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center">
+                <h2 className="text-2xl md:text-3xl font-bold tracking-tight mb-2">
+                  Analyzing Media
+                </h2>
+                <p className="text-sm text-slate-400">
+                  Argus is scanning your file for deepfake indicators
+                </p>
+              </motion.div>
+
+              {/* Scanner Preview */}
+              <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }}>
+                <ScannerPreview preview={preview} fileType={file?.type} />
+              </motion.div>
+
+              {/* Progress Bar */}
+              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="glass-panel p-6">
+                <NeonProgressBar progress={progressPercent} status={progressStatusText} />
+              </motion.div>
+
+              {/* Pipeline Stages */}
+              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="glass-panel p-5">
+                <AnalysisTimeline analysisId={analysisId} showEstimates />
+              </motion.div>
+
+              {/* Connection Status */}
+              <div className="flex items-center justify-center gap-4 text-xs text-slate-500">
+                <div className="flex items-center gap-2">
+                  {wsConnected ? (
+                    <><Wifi size={12} className="text-green-400" /><span className="text-green-400">Connected</span></>
+                  ) : (
+                    <><WifiOff size={12} className="text-yellow-400 animate-pulse" /><span>Connecting...</span></>
+                  )}
+                </div>
+                {wsError && (
+                  <button onClick={wsReconnect} className="text-argus-accent-cyan hover:underline cursor-pointer">
+                    Reconnect
+                  </button>
+                )}
+                <span className="text-slate-600">·</span>
+                <span className="font-mono text-[10px]">{analysisId.slice(0, 8)}</span>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    );
+  }
+
+  // ============== FAILED STATE ==============
+
+  if (isFailed || currentStatus === 'failed') {
+    return (
+      <div className="min-h-screen text-white relative" data-testid="analysis-page">
+        <ForensicBackground />
+        <div className="relative z-10">
+          <ForensicHeader analysisId={analysisId} />
+          <main className="container py-12">
+            <div className="mx-auto max-w-2xl space-y-6">
+              <div className="glass-panel p-6">
+                <AnalysisTimeline analysisId={analysisId} compact />
+              </div>
+
+              <div className="glass-panel p-8 text-center">
+                <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring' as const, stiffness: 300 }}>
+                  <XCircle size={48} className="text-red-400 mx-auto mb-4" />
+                </motion.div>
+                <h2 className="text-xl font-bold mb-2">Analysis Failed</h2>
+                <p className="text-sm text-slate-400 mb-6 max-w-md mx-auto">
+                  {progress.errorMessage || analysis?.explanation?.summary || 'Processing could not be completed.'}
+                </p>
+                {progress.errorCode && (
+                  <p className="text-[11px] text-slate-600 mb-4 font-mono">Error: {progress.errorCode}</p>
+                )}
+                <div className="flex gap-3 justify-center">
+                  <Button size="sm" onClick={handleHomeReset} className="gap-2 bg-gradient-to-r from-cyan-500 to-teal-500">
+                    <ArrowLeft className="h-4 w-4" /> Go to Home
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={handleRefresh} className="gap-2 border-white/10 hover:bg-white/5">
+                    <RefreshCw className="h-4 w-4" /> Refresh
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    );
+  }
+
+  // ============== COMPLETED STATE — RESULTS ==============
+
+  const overallScore = trustScore?.overall ?? 0;
+  const verdictLabel = verdictConfig?.label || 'Complete';
+  const verdictColor = verdictConfig?.color || 'text-white';
+
+  // Collect score breakdown entries
+  const breakdownEntries: { label: string; score: number; color: string; icon: React.ComponentType<{ className?: string }> }[] = [];
+  if (trustScore?.breakdown) {
+    const b = trustScore.breakdown;
+    if (b.video_spatial !== undefined) breakdownEntries.push({ label: 'Video Spatial', score: b.video_spatial * 100, color: 'text-orange-400', icon: FileVideo });
+    if (b.video_temporal !== undefined) breakdownEntries.push({ label: 'Video Temporal', score: b.video_temporal * 100, color: 'text-amber-400', icon: FileVideo });
+    if (b.audio !== undefined) breakdownEntries.push({ label: 'Audio', score: b.audio * 100, color: 'text-purple-400', icon: FileAudio });
+    if (b.text !== undefined) breakdownEntries.push({ label: 'Text', score: b.text * 100, color: 'text-emerald-400', icon: FileText });
+    if (b.metadata !== undefined) breakdownEntries.push({ label: 'Metadata', score: b.metadata * 100, color: 'text-sky-400', icon: FileImage });
+  }
+
+  const findings = analysis?.explanation?.key_findings || detail?.explanation?.key_findings || [];
+  const summary = analysis?.explanation?.summary || detail?.explanation?.summary;
+
+  return (
+    <div className="min-h-screen text-white relative pb-20" data-testid="analysis-page">
+      <ForensicBackground />
+      <div className="relative z-10">
+        <ForensicHeader analysisId={analysisId} />
+
+        <main className="container py-8 md:py-12">
+          <div className="mx-auto max-w-6xl space-y-8" data-testid="analysis-results">
+
+            {/* ═════════ TOP ROW: VERDICT + BREAKDOWN ═════════ */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              {/* Left Column: Verdict Hero */}
+              <div className="lg:col-span-5 relative">
+                <div className="sticky top-24">
+                  <motion.div
+                    initial={{ opacity: 0, x: 150 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.8, ease: 'easeOut' }}
+                    className="glass-panel p-8 md:p-10 text-center"
+                  >
+                    {/* Animated SVG Gauge */}
+                    <div className="relative w-48 h-48 md:w-56 md:h-56 mx-auto mb-3">
+                      <svg viewBox="0 0 200 200" className="w-full h-full -rotate-90">
+                        {/* Background circle */}
+                        <circle cx="100" cy="100" r="85" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="10" />
+                        {/* Score arc */}
+                        <motion.circle
+                          cx="100" cy="100" r="85"
+                          fill="none"
+                          strokeWidth="10"
+                          strokeLinecap="round"
+                          stroke="url(#scoreGradient)"
+                          strokeDasharray={`${2 * Math.PI * 85}`}
+                          initial={{ strokeDashoffset: 2 * Math.PI * 85 }}
+                          animate={{ strokeDashoffset: 2 * Math.PI * 85 * (1 - overallScore / 100) }}
+                          transition={{ duration: 2, delay: 0.3, ease: 'easeOut' }}
+                          style={{ filter: 'drop-shadow(0 0 8px rgba(56,189,248,0.5))' }}
+                        />
+                        <defs>
+                          <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            {overallScore >= 60 ? (
+                              <>
+                                <stop offset="0%" stopColor="#22c55e" />
+                                <stop offset="100%" stopColor="#38bdf8" />
+                              </>
+                            ) : overallScore >= 40 ? (
+                              <>
+                                <stop offset="0%" stopColor="#eab308" />
+                                <stop offset="100%" stopColor="#f97316" />
+                              </>
+                            ) : (
+                              <>
+                                <stop offset="0%" stopColor="#f97316" />
+                                <stop offset="100%" stopColor="#ef4444" />
+                              </>
+                            )}
+                          </linearGradient>
+                        </defs>
+                      </svg>
+
+                      {/* Score number inside */}
+                      <div className="absolute inset-0 flex flex-col items-center justify-center rotate-0">
+                        <motion.span
+                          initial={{ opacity: 0, scale: 0.5 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          transition={{ delay: 1, duration: 0.5, type: 'spring' as const, stiffness: 200 }}
+                          className={cn('text-5xl md:text-6xl font-bold tabular-nums', getScoreColor(overallScore))}
+                        >
+                          {overallScore}
+                        </motion.span>
+                        <span className="text-xs text-slate-500 mt-1">/ 100</span>
+                      </div>
+
+                      {/* Outer glow ring */}
+                      <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: [0.3, 0.6, 0.3] }}
+                        transition={{ repeat: Infinity, duration: 3 }}
+                        className="absolute inset-0 rounded-full"
+                        style={{
+                          boxShadow: overallScore >= 60
+                            ? '0 0 40px rgba(34,197,94,0.15), inset 0 0 40px rgba(34,197,94,0.05)'
+                            : overallScore >= 40
+                              ? '0 0 40px rgba(234,179,8,0.15), inset 0 0 40px rgba(234,179,8,0.05)'
+                              : '0 0 40px rgba(239,68,68,0.15), inset 0 0 40px rgba(239,68,68,0.05)',
+                        }}
+                      />
+                    </div>
+
+                    {/* Verdict typewriter */}
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: 1.5 }}
+                    >
+                      <TypewriterText
+                        text={verdictLabel}
+                        className={cn('text-3xl md:text-4xl font-bold tracking-tight', verdictColor)}
+                        delay={1.6}
+                      />
+                      <motion.p
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 2.5 }}
+                        className="text-sm text-slate-400 mt-2 max-w-md mx-auto"
+                      >
+                        {verdictConfig?.description}
+                      </motion.p>
+                      {trustScore && (
+                        <motion.p
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ delay: 2.8 }}
+                          className="text-xs text-slate-500 mt-2"
+                        >
+                          {(trustScore.confidence * 100).toFixed(0)}% confidence
+                        </motion.p>
+                      )}
+                    </motion.div>
+                  </motion.div>
+                </div>
+              </div>
+
+              {/* ═════════ RIGHT COLUMN: CASCADING DETAILS ═════════ */}
+              <motion.div
+                className="lg:col-span-7 space-y-8"
+                initial={{ opacity: 0, x: 50 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.8, delay: 0.4, ease: 'easeOut' }}
+              >
+                {/* ═════════ SCORE BREAKDOWN GRID ═════════ */}
+                {breakdownEntries.length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.3 }}
+                  >
+                    <h3 className="text-sm font-semibold text-slate-300 mb-4 px-1">Score Breakdown</h3>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                      {breakdownEntries.map((entry, idx) => (
+                        <RadialScoreCard key={entry.label} entry={entry} index={idx} />
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+
+                {/* ═════════ ANALYSIS SUMMARY & FINDINGS ═════════ */}
+                {(summary || findings.length > 0) && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.5 }}
+                    className="glass-panel p-6 md:p-8"
+                  >
+                    {summary && (
+                      <div className="mb-6">
+                        <h3 className="font-semibold flex items-center gap-2 text-sm mb-3">
+                          <Info className="h-4 w-4 text-argus-accent-cyan" />
+                          Analysis Summary
+                        </h3>
+                        <p className="text-sm text-slate-400 leading-relaxed">{summary}</p>
+                      </div>
+                    )}
+
+                    {findings.length > 0 && (
+                      <div>
+                        <h3 className="text-xs font-semibold text-slate-300 mb-3 uppercase tracking-wider">Key Findings</h3>
+                        <div className="space-y-3">
+                          {findings.map((finding, idx) => (
+                            <motion.div
+                              key={idx}
+                              initial={{ opacity: 0, x: -15 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{ delay: 0.6 + idx * 0.1 }}
+                              className="flex items-start gap-3 p-3 rounded-xl bg-white/[0.02] border border-white/5"
+                            >
+                              <div className="w-6 h-6 rounded-full bg-argus-accent-cyan/10 border border-argus-accent-cyan/20 flex items-center justify-center shrink-0 mt-0.5">
+                                <span className="text-[10px] font-bold text-argus-accent-cyan">{idx + 1}</span>
+                              </div>
+                              <p className="text-sm text-slate-400 leading-relaxed">{finding}</p>
+                            </motion.div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+              </motion.div>
+            </div>
+
+            {/* ═════════ MIDDLE ROW: LOGS & METADATA ═════════ */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+
+              {/* Left Column: Timeline */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.7 }}
+                className="glass-panel p-6 flex flex-col h-full"
+              >
+                <h3 className="text-xs font-semibold text-slate-400 mb-4 uppercase tracking-wider flex items-center gap-2">
+                  <Activity size={14} /> Pipeline Log
+                </h3>
+                <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
+                  <AnalysisTimeline analysisId={analysisId} compact />
+                </div>
+              </motion.div>
+
+              {/* Right Column: Metadata Details */}
+              <div className="space-y-6">
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.8 }}
+                  className="glass-panel p-6"
+                >
+                  <h3 className="text-xs font-semibold text-slate-400 mb-4 uppercase tracking-wider flex items-center gap-2">
+                    <Database size={14} /> Details
+                  </h3>
+                  <div className="space-y-4 text-sm">
+                    <div className="flex items-center justify-between border-b border-white/5 pb-2">
+                      <span className="text-slate-500">ID</span>
+                      <span className="font-mono text-xs text-slate-300 ml-4 truncate" title={analysisId}>{analysisId.slice(0, 12)}...</span>
+                    </div>
+                    <div className="flex items-center justify-between border-b border-white/5 pb-2">
+                      <span className="text-slate-500">Started</span>
+                      <span className="text-slate-300">{formatDate(analysis?.created_at)}</span>
+                    </div>
+                    <div className="flex items-center justify-between border-b border-white/5 pb-2">
+                      <span className="text-slate-500">Completed</span>
+                      <span className="text-slate-300">{formatDate(analysis?.completed_at || detail?.completed_at)}</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-500">Time</span>
+                      <span className="text-slate-300 tabular-nums">{formatDuration(detail?.processing_time_seconds)}</span>
+                    </div>
+                  </div>
+                </motion.div>
+
+                {detail?.input && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.9 }}
+                    className="glass-panel p-6 bg-slate-900/40"
+                  >
+                    <h3 className="text-xs font-semibold text-slate-400 mb-3 uppercase tracking-wider flex items-center gap-2">
+                      <FileImage size={14} /> Input File
+                    </h3>
+                    <div className="space-y-2 text-xs">
+                      <div className="flex items-center gap-2 text-slate-300">
+                        <span className="truncate flex-1">{detail.input.original_filename}</span>
+                        <span className="text-slate-500 shrink-0">{(detail.input.file_size / (1024 * 1024)).toFixed(2)} MB</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-slate-500 text-[10px] uppercase">
+                        <span>{detail.input.file_type}</span>
+                        {detail.input.duration_seconds && (
+                          <>
+                            <span>•</span>
+                            <span>{formatDuration(detail.input.duration_seconds)}</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </div>
+            </div>
+
+            {/* ═════════ BOTTOM ROW: XAI PANEL ═════════ */}
+            {isComplete && (
+              <div className="mt-8">
+                <XAIExplanationPanel
+                  analysisId={analysisId}
+                  showModalityTabs
+                  showEvidenceGallery
+                  showReferences
+                  showReproducibility
+                  defaultExpanded
+                />
+              </div>
+            )}
+          </div>
+        </main>
+
+        {/* ═════════ STICKY ACTIONS BAR ═════════ */}
+        <motion.div
+          initial={{ y: 80 }}
+          animate={{ y: 0 }}
+          transition={{ delay: 1, type: 'spring' as const, stiffness: 200, damping: 25 }}
+          className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/10 bg-background/80 backdrop-blur-2xl"
+        >
+          <div className="container flex items-center justify-center gap-3 py-3">
+            {(analysis?.report_url || detail?.report_url) && (
+              <Button onClick={handleDownloadReport} size="sm" className="gap-2 bg-gradient-to-r from-cyan-500 to-teal-500 shadow-[0_0_15px_rgba(8,145,178,0.3)] hover:shadow-[0_0_25px_rgba(8,145,178,0.5)] transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98]">
+                <Download className="h-4 w-4" /> Report
+              </Button>
+            )}
+            <Button variant="outline" size="sm" onClick={handleShare} className="gap-2 bg-white/[0.02] border-white/10 hover:bg-white/[0.08] hover:border-white/20 hover:text-white backdrop-blur-md transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] text-slate-300">
+              <Share2 className="h-4 w-4" /> Share
+            </Button>
+            <Button variant="outline" size="sm" onClick={handleHomeReset} className="gap-2 bg-white/[0.02] border-white/10 hover:bg-white/[0.08] hover:border-white/20 hover:text-white backdrop-blur-md transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] text-slate-300">
+              <ArrowRight className="h-4 w-4" /> Go to Home
+            </Button>
+          </div>
+        </motion.div>
+      </div>
+    </div>
+  );
+}
+
+// ============== SCORE ROW ==============
+
+function ScoreRow({ label, score, icon: Icon }: { label: string; score: number; icon: React.ComponentType<{ className?: string }> }) {
+  return (
+    <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/5">
+      <div className="flex items-center gap-3">
+        <Icon className="h-4 w-4 text-slate-500" />
+        <span className="text-sm text-slate-300">{label}</span>
+      </div>
+      <div className="flex items-center gap-3">
+        <div className="w-24 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+          <motion.div
+            initial={{ width: 0 }}
+            animate={{ width: `${Math.min(100, Math.max(0, score))}%` }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className={cn('h-full rounded-full bg-gradient-to-r', getScoreBarColor(score))}
+          />
+        </div>
+        <span className={cn('text-sm font-medium tabular-nums w-10 text-right', getScoreColor(score))}>
+          {score.toFixed(0)}%
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// ============== TYPEWRITER TEXT ==============
+
+function TypewriterText({ text, className = '', delay = 0 }: { text: string; className?: string; delay?: number }) {
+  const [displayedText, setDisplayedText] = useState('');
+  const [started, setStarted] = useState(false);
+
+  useEffect(() => {
+    const startTimer = setTimeout(() => setStarted(true), delay * 1000);
+    return () => clearTimeout(startTimer);
+  }, [delay]);
+
+  useEffect(() => {
+    if (!started) return;
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i <= text.length) {
+        setDisplayedText(text.slice(0, i));
+        i++;
+      } else {
+        clearInterval(interval);
+      }
+    }, 120); // slightly slower (120ms instead of 80ms) for dramatic impact
+    return () => clearInterval(interval);
+  }, [started, text]);
+
+  return (
+    <h2 className={className}>
+      {displayedText}
+      {displayedText.length < text.length && (
+        <motion.span
+          animate={{ opacity: [1, 0] }}
+          transition={{ repeat: Infinity, duration: 0.5 }}
+          className="inline-block w-[3px] h-[0.85em] bg-current ml-0.5 align-text-bottom"
+        />
+      )}
+    </h2>
+  );
+}
+
+// ============== RADIAL SCORE CARD ==============
+
+interface ScoreEntry {
+  label: string;
+  score: number;
+  color: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+function RadialScoreCard({ entry, index }: { entry: ScoreEntry; index: number }) {
+  const radius = 36;
+  const circumference = 2 * Math.PI * radius;
+  const scoreNorm = Math.min(100, Math.max(0, entry.score));
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.4 + index * 0.12 }}
+      className="glass-panel p-5 flex flex-col items-center text-center group hover:border-white/15 hover:bg-white/[0.02] cursor-pointer transition-all duration-300"
+    >
+      {/* Radial ring */}
+      <div className="relative w-20 h-20 mb-3">
+        <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
+          <circle cx="50" cy="50" r={radius} fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="6" />
+          <motion.circle
+            cx="50" cy="50" r={radius}
+            fill="none"
+            strokeWidth="6"
+            strokeLinecap="round"
+            className={entry.color.replace('text-', 'stroke-')}
+            strokeDasharray={circumference}
+            initial={{ strokeDashoffset: circumference }}
+            animate={{ strokeDashoffset: circumference * (1 - scoreNorm / 100) }}
+            transition={{ duration: 1.5, delay: 0.5 + index * 0.15, ease: 'easeOut' }}
+            style={{ filter: 'drop-shadow(0 0 4px currentColor)' }}
+          />
+        </svg>
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className={cn('text-lg font-bold tabular-nums', entry.color)}>
+            {scoreNorm.toFixed(0)}
+          </span>
+        </div>
+      </div>
+
+      {/* Label */}
+      <div className="flex items-center gap-1.5">
+        <entry.icon className={cn('h-3.5 w-3.5', entry.color)} />
+        <span className="text-xs text-slate-400 font-medium">{entry.label}</span>
+      </div>
+    </motion.div>
+  );
+}

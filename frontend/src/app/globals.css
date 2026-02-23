@@ -1,0 +1,414 @@
+/**
+ * Argus Core - Global Styles
+ * ==========================
+ * Forensic dark theme with glassmorphism, neon accents, and gradient utilities.
+ * Dark-only mode — no light theme.
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* ═══ Forensic Dark Palette ═══ */
+    /* Background: Deep Navy/Black (#02040A) */
+    --background: 220 50% 2%;
+    --foreground: 210 40% 98%;
+
+    /* Card / Surface */
+    --card: 222 47% 6%;
+    --card-foreground: 210 40% 98%;
+
+    /* Popover */
+    --popover: 222 47% 6%;
+    --popover-foreground: 210 40% 98%;
+
+    /* Primary — Neon Cyan (Sky 400) */
+    --primary: 199 89% 60%;
+    --primary-foreground: 220 50% 2%;
+
+    /* Secondary */
+    --secondary: 217 33% 12%;
+    --secondary-foreground: 210 40% 98%;
+
+    /* Muted */
+    --muted: 217 33% 12%;
+    --muted-foreground: 215 20% 55%;
+
+    /* Accent — Purple */
+    --accent: 263 70% 58%;
+    --accent-foreground: 210 40% 98%;
+
+    /* Destructive */
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    /* Border / Input */
+    --border: 217 33% 14%;
+    --input: 217 33% 14%;
+    --ring: 199 89% 60%;
+
+    /* Radius */
+    --radius: 0.625rem;
+
+    /* ═══ Verdict Colors ═══ */
+    --verdict-authentic: 142 71% 45%;
+    --verdict-likely-authentic: 84 85% 50%;
+    --verdict-uncertain: 45 93% 55%;
+    --verdict-likely-fake: 27 96% 55%;
+    --verdict-fake: 0 84% 50%;
+
+    /* ═══ Chart Colors ═══ */
+    --chart-1: 199 89% 60%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 263 70% 58%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 340 75% 55%;
+
+    /* ═══ Forensic Accent Tokens ═══ */
+    --neon-cyan: 56 189 248;
+    --neon-purple: 139 92 246;
+    --argus-glow: 0 0 20px -5px rgb(56 189 248 / 0.5);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  /* Focus visible styles */
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  /* Selection styles — cyan tint */
+  ::selection {
+    @apply bg-primary/20 text-foreground;
+  }
+
+  /* Typography — Forensic feel */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply tracking-tight;
+  }
+
+  code,
+  .font-mono {
+    font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+}
+
+/* ═══════════════════════════════════════
+   COMPONENT LAYER — Glassmorphism System
+   ═══════════════════════════════════════ */
+
+@layer components {
+
+  /* Glass Effect System — 3 intensity tiers */
+  .glass-subtle {
+    @apply bg-slate-900/20 backdrop-blur-xl border border-white/[0.06] shadow-2xl;
+  }
+
+  .glass-medium {
+    @apply bg-slate-900/40 backdrop-blur-xl border border-white/[0.08] shadow-2xl;
+  }
+
+  .glass-strong {
+    @apply bg-slate-900/60 backdrop-blur-xl border border-white/10 shadow-2xl;
+  }
+
+  /* Glass panels — with rounded corners */
+  .glass-panel {
+    @apply bg-slate-900/40 backdrop-blur-xl border border-white/[0.08] shadow-2xl rounded-2xl;
+  }
+
+  .glass-card {
+    @apply bg-slate-900/60 backdrop-blur-xl border border-white/10 shadow-2xl rounded-xl;
+  }
+
+  /* Neon border card — glowing border effect */
+  .neon-border {
+    @apply border border-sky-400/30 shadow-[0_0_15px_-3px_rgba(56, 189, 248, 0.3)];
+  }
+
+  .neon-border-purple {
+    @apply border border-purple-500/30 shadow-[0_0_15px_-3px_rgba(139, 92, 246, 0.3)];
+  }
+}
+
+/* ═══════════════════════════════════════
+   UTILITY LAYER — Gradients & Effects
+   ═══════════════════════════════════════ */
+
+@layer utilities {
+
+  /* Hide scrollbar but keep functionality */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Custom scrollbar */
+  .scrollbar-custom {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.3) transparent;
+  }
+
+  .scrollbar-custom::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .scrollbar-custom::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scrollbar-custom::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--muted-foreground) / 0.3);
+    border-radius: 4px;
+  }
+
+  .scrollbar-custom::-webkit-scrollbar-thumb:hover {
+    background-color: hsl(var(--muted-foreground) / 0.5);
+  }
+
+  /* ── Background Gradients ── */
+  .gradient-cyan-blue {
+    @apply bg-gradient-to-r from-cyan-500 to-teal-500;
+  }
+
+  .gradient-blue-indigo {
+    @apply bg-gradient-to-r from-teal-500 to-emerald-500;
+  }
+
+  .gradient-blue-purple {
+    @apply bg-gradient-to-r from-cyan-500 to-purple-500;
+  }
+
+  .gradient-red-orange {
+    @apply bg-gradient-to-br from-red-400 to-orange-500;
+  }
+
+  /* ── Text Gradients ── */
+  .text-gradient-cyan {
+    @apply bg-gradient-to-r from-cyan-400 to-teal-400 bg-clip-text text-transparent;
+  }
+
+  .text-gradient-blue {
+    @apply bg-gradient-to-r from-teal-400 to-emerald-400 bg-clip-text text-transparent;
+  }
+
+  .text-gradient-purple {
+    @apply bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent;
+  }
+
+  /* ── Animated gradient border ── */
+  .gradient-border {
+    position: relative;
+  }
+
+  .gradient-border::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg,
+        rgb(56 189 248 / 0.5),
+        rgb(139 92 246 / 0.5));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+}
+
+/* ═══════════════════════════════════════
+   ANIMATION KEYFRAMES
+   ═══════════════════════════════════════ */
+
+@keyframes pulse-slow {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes grid-pulse {
+
+  0%,
+  100% {
+    opacity: 0.03;
+  }
+
+  50% {
+    opacity: 0.08;
+  }
+}
+
+@keyframes glow-drift {
+  0% {
+    transform: translate(0, 0);
+  }
+
+  33% {
+    transform: translate(30px, -20px);
+  }
+
+  66% {
+    transform: translate(-20px, 15px);
+  }
+
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+/* Animation utility classes */
+.animate-pulse-slow {
+  animation: pulse-slow 3s ease-in-out infinite;
+}
+
+.animate-spin-slow {
+  animation: spin-slow 8s linear infinite;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.3s ease-out;
+}
+
+.animate-slide-down {
+  animation: slide-down 0.3s ease-out;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.3s ease-out;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.2s ease-out;
+}
+
+.animate-grid-pulse {
+  animation: grid-pulse 4s ease-in-out infinite;
+}
+
+.animate-glow-drift {
+  animation: glow-drift 8s ease-in-out infinite;
+}
+
+/* ═══════════════════════════════════════
+   D3 CHART STYLES
+   ═══════════════════════════════════════ */
+
+.d3-chart {
+  font-family: var(--font-mono);
+}
+
+.d3-chart text {
+  fill: hsl(var(--foreground));
+}
+
+.d3-chart .axis line,
+.d3-chart .axis path {
+  stroke: hsl(var(--border));
+}
+
+.d3-chart .grid line {
+  stroke: hsl(var(--border) / 0.5);
+}
+
+/* Trust score gauge styles */
+.trust-score-gauge .gauge-background {
+  fill: hsl(var(--muted));
+}
+
+.trust-score-gauge .gauge-value {
+  transition: stroke-dasharray 1s ease-out;
+}
+
+.trust-score-gauge .gauge-text {
+  font-family: var(--font-mono);
+  font-weight: 700;
+}

@@ -429,7 +429,7 @@ function PerplexityAnalysisSection({
       <CardHeader className={compact ? 'pb-2' : undefined}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Gauge className="h-5 w-5 text-cyan-500" aria-hidden="true" />
+            <Gauge className="h-5 w-5 text-blue-500" aria-hidden="true" />
             <CardTitle className={compact ? 'text-base' : 'text-lg'}>
               Perplexity Analysis
             </CardTitle>

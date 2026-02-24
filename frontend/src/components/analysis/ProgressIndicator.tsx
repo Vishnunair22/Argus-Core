@@ -80,10 +80,10 @@ const STATUS_CONFIGS: Record<AnalysisStatus, StatusConfig> = {
   },
   preprocessing: {
     icon: Cog,
-    color: 'text-cyan-500',
-    bgColor: 'bg-cyan-500/10',
-    borderColor: 'border-cyan-500/30',
-    textColor: 'text-cyan-500 dark:text-cyan-400',
+    color: 'text-blue-500',
+    bgColor: 'bg-blue-500/10',
+    borderColor: 'border-blue-500/30',
+    textColor: 'text-blue-500 dark:text-cyan-400',
     pulseAnimation: true,
   },
   analyzing: {

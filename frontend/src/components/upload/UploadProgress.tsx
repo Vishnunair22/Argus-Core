@@ -69,7 +69,7 @@ const STAGE_CONFIG: Record<UploadStatus, StageConfig> = {
     label: 'Validating',
     description: 'Checking file format and size...',
     icon: Loader2,
-    color: 'text-cyan-500',
+    color: 'text-blue-500',
   },
   uploading: {
     label: 'Uploading',

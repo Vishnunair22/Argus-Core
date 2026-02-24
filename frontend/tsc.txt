@@ -1,0 +1,114 @@
+﻿playwright.config.ts(22,39): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.
+tests/components/AnalysisForm.test.tsx(657,7): error TS2322: Type 'Error' is not assignable to type 'null'.
+tests/components/AnalysisForm.test.tsx(669,7): error TS2322: Type 'Error' is not assignable to type 'null'.
+tests/components/AnalysisForm.test.tsx(680,7): error TS2322: Type 'Error' is not assignable to type 'null'.
+tests/components/AnalysisForm.test.tsx(784,7): error TS2322: Type 'Error' is not assignable to type 'null'.
+tests/components/AnalysisForm.test.tsx(931,7): error TS2322: Type 'Error' is not assignable to type 'null'.
+tests/components/ModalityTabs.test.tsx(72,3): error TS2353: Object literal may only specify known properties, and 'score' does not exist in type 'Partial<VideoResult>'.
+tests/components/ResultsPanel.test.tsx(141,5): error TS2353: Object literal may only specify known properties, and 'technical_details' does not exist in type 'Explanation'.
+tests/components/ResultsPanel.test.tsx(147,5): error TS2353: Object literal may only specify known properties, and 'file_name' does not exist in type 'FileInput'.
+tests/components/ResultsPanel.test.tsx(153,5): error TS2353: Object literal may only specify known properties, and 'spatial_score' does not exist in type 'VideoResult'.
+tests/components/ResultsPanel.test.tsx(162,5): error TS2353: Object literal may only specify known properties, and 'duration_seconds' does not exist in type 'AudioResult'.
+tests/components/ResultsPanel.test.tsx(167,5): error TS2353: Object literal may only specify known properties, and 'c2pa_validated' does not exist in type 'MetadataResult'.
+tests/components/ResultsPanel.test.tsx(257,9): error TS2322: Type 'Error' is not assignable to type 'null | undefined'.
+tests/components/ResultsPanel.test.tsx(274,9): error TS2322: Type 'Error' is not assignable to type 'null | undefined'.
+tests/components/ResultsPanel.test.tsx(298,9): error TS2322: Type '{ status: string; explanation: { summary: string; }; input?: FileInput; video_result?: VideoResult; audio_result?: AudioResult; ... 12 more ...; completed_at?: string; }' is not assignable to type 'null | undefined'.
+tests/components/ResultsPanel.test.tsx(319,9): error TS2322: Type '{ status: string; input?: FileInput; video_result?: VideoResult; audio_result?: AudioResult; text_result?: TextResult; ... 12 more ...; completed_at?: string; }' is not assignable to type 'null | undefined'.
+tests/components/ResultsPanel.test.tsx(358,9): error TS2322: Type 'AnalysisDetailResponse' is not assignable to type 'null | undefined'.
+tests/components/ResultsPanel.test.tsx(359,9): error TS2322: Type 'AnalysisDetailResponse' is not assignable to type 'null | undefined'.
+tests/components/ResultsPanel.test.tsx(362,9): error TS2322: Type '{ reportUrl: string; }' is not assignable to type 'null | undefined'.
+tests/components/ResultsPanel.test.tsx(443,9): error TS2322: Type 'AnalysisDetailResponse' is not assignable to type 'null | undefined'.
+tests/components/ResultsPanel.test.tsx(444,9): error TS2322: Type 'AnalysisDetailResponse' is not assignable to type 'null | undefined'.
+tests/components/ResultsPanel.test.tsx(447,9): error TS2322: Type '{ reportUrl: string; }' is not assignable to type 'null | undefined'.
+tests/components/ResultsPanel.test.tsx(526,9): error TS2322: Type 'AnalysisDetailResponse' is not assignable to type 'null | undefined'.
+tests/components/ResultsPanel.test.tsx(527,9): error TS2322: Type 'AnalysisDetailResponse' is not assignable to type 'null | undefined'.
+tests/components/ResultsPanel.test.tsx(572,9): error TS2322: Type 'AnalysisDetailResponse' is not assignable to type 'null | undefined'.
+tests/components/ResultsPanel.test.tsx(573,9): error TS2322: Type 'AnalysisDetailResponse' is not assignable to type 'null | undefined'.
+tests/components/ResultsPanel.test.tsx(618,9): error TS2322: Type 'AnalysisDetailResponse' is not assignable to type 'null | undefined'.
+tests/components/ResultsPanel.test.tsx(619,9): error TS2322: Type 'AnalysisDetailResponse' is not assignable to type 'null | undefined'.
+tests/components/ScoreBreakdown.test.tsx(109,7): error TS2741: Property 'weights' is missing in type '{ video_spatial: number; audio: number; metadata: number; }' but required in type 'ScoreBreakdown'.
+tests/components/ScoreBreakdown.test.tsx(118,7): error TS2741: Property 'weights' is missing in type '{}' but required in type 'ScoreBreakdown'.
+tests/components/ScoreBreakdown.test.tsx(294,25): error TS2741: Property 'weights' is missing in type '{ video_spatial: number; }' but required in type 'ScoreBreakdown'.
+tests/components/ScoreBreakdown.test.tsx(304,11): error TS2741: Property 'weights' is missing in type '{ video_spatial: number; audio: number; metadata: number; }' but required in type 'ScoreBreakdown'.
+tests/components/ScoreBreakdown.test.tsx(603,25): error TS2741: Property 'weights' is missing in type '{ video_spatial: number; }' but required in type 'ScoreBreakdown'.
+tests/components/ScoreBreakdown.test.tsx(613,25): error TS2741: Property 'weights' is missing in type '{ video_spatial: number; }' but required in type 'ScoreBreakdown'.
+tests/components/ScoreBreakdown.test.tsx(622,25): error TS2741: Property 'weights' is missing in type '{ video_spatial: number; }' but required in type 'ScoreBreakdown'.
+tests/components/ScoreBreakdown.test.tsx(653,25): error TS2741: Property 'weights' is missing in type '{ video_spatial: number; }' but required in type 'ScoreBreakdown'.
+tests/components/TrustScoreGauge.test.tsx(145,37): error TS2820: Type '"likely_deepfake"' is not assignable to type 'Verdict | undefined'. Did you mean '"likely_fake"'?
+tests/components/TrustScoreGauge.test.tsx(154,37): error TS2322: Type '"deepfake"' is not assignable to type 'Verdict | undefined'.
+tests/components/TrustScoreGauge.test.tsx(414,37): error TS2322: Type '"deepfake"' is not assignable to type 'Verdict | undefined'.
+tests/components/VerdictBadge.test.tsx(346,27): error TS2304: Cannot find name 'vi'.
+tests/components/VerdictBadge.test.tsx(346,54): error TS7006: Parameter 'query' implicitly has an 'any' type.
+tests/components/VerdictBadge.test.tsx(350,27): error TS2304: Cannot find name 'vi'.
+tests/components/VerdictBadge.test.tsx(351,30): error TS2304: Cannot find name 'vi'.
+tests/components/VerdictBadge.test.tsx(352,24): error TS2304: Cannot find name 'vi'.
+tests/e2e/landing.spec.ts(21,30): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.
+tests/e2e/landing.spec.ts(32,28): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/landing.spec.ts(39,64): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/landing.spec.ts(47,52): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/landing.spec.ts(61,58): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/landing.spec.ts(78,66): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/landing.spec.ts(92,71): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/landing.spec.ts(102,79): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/landing.spec.ts(117,74): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/landing.spec.ts(130,68): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/landing.spec.ts(142,51): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/landing.spec.ts(152,60): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/landing.spec.ts(166,60): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/landing.spec.ts(179,54): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/landing.spec.ts(194,56): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/landing.spec.ts(209,55): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/landing.spec.ts(221,50): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/landing.spec.ts(224,24): error TS7006: Parameter 'msg' implicitly has an 'any' type.
+tests/e2e/landing.spec.ts(238,54): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/landing.spec.ts(251,53): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/landing.spec.ts(266,56): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/landing.spec.ts(279,58): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/landing.spec.ts(279,64): error TS7031: Binding element 'browserName' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(25,30): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.
+tests/e2e/upload-analysis.spec.ts(75,28): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(83,58): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(95,65): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(103,52): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(112,59): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(128,63): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(137,61): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(137,67): error TS7031: Binding element 'context' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(152,46): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(161,46): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(171,67): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(182,53): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(187,63): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(193,60): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(199,61): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(207,64): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(217,62): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(226,64): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(237,49): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(247,62): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(256,51): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(267,51): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(276,55): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(282,55): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(291,57): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(303,58): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(303,64): error TS7031: Binding element 'context' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(312,60): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(320,57): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(329,45): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(339,58): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(341,24): error TS7006: Parameter 'msg' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(357,28): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/e2e/upload-analysis.spec.ts(361,59): error TS7031: Binding element 'page' implicitly has an 'any' type.
+tests/setup.ts(81,23): error TS2339: Property 'getBBox' does not exist on type 'HTMLElement'.
+tests/setup.ts(228,1): error TS2304: Cannot find name 'expect'.
+tests/setup.ts(229,18): error TS7006: Parameter 'received' implicitly has an 'any' type.
+tests/utils/test-utils.tsx(52,5): error TS2353: Object literal may only specify known properties, and 'logger' does not exist in type 'QueryClientConfig'.
+tests/utils/test-utils.tsx(111,5): error TS2353: Object literal may only specify known properties, and 'overall_score' does not exist in type 'TrustScore'.
+tests/utils/test-utils.tsx(139,5): error TS2353: Object literal may only specify known properties, and 'filename' does not exist in type 'AnalysisResponse'.
+tests/utils/test-utils.tsx(157,5): error TS2353: Object literal may only specify known properties, and 'modality' does not exist in type 'VideoResult'.
+tests/utils/test-utils.tsx(196,5): error TS2353: Object literal may only specify known properties, and 'modality' does not exist in type 'AudioResult'.
+tests/utils/test-utils.tsx(218,5): error TS2353: Object literal may only specify known properties, and 'modality' does not exist in type 'TextResult'.
+tests/utils/test-utils.tsx(238,5): error TS2353: Object literal may only specify known properties, and 'modality' does not exist in type 'ImageResult'.
+tests/utils/test-utils.tsx(257,5): error TS2353: Object literal may only specify known properties, and 'modality' does not exist in type 'MetadataResult'.
+tests/utils/test-utils.tsx(294,7): error TS2353: Object literal may only specify known properties, and 'key_factors' does not exist in type 'Explanation'.

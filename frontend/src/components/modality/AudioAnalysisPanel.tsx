@@ -526,7 +526,7 @@ function VoiceConsistencySection({
       <CardHeader className={compact ? 'pb-2' : undefined}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Mic2 className="h-5 w-5 text-cyan-500" aria-hidden="true" />
+            <Mic2 className="h-5 w-5 text-blue-500" aria-hidden="true" />
             <CardTitle className={compact ? 'text-base' : 'text-lg'}>
               Voice Consistency Analysis
             </CardTitle>
@@ -612,7 +612,7 @@ function SpectrogramPreviewSection({
     <Card data-testid="audio-spectrogram-section">
       <CardHeader className={compact ? 'pb-2' : undefined}>
         <div className="flex items-center gap-2">
-          <BarChart3 className="h-5 w-5 text-teal-500" aria-hidden="true" />
+          <BarChart3 className="h-5 w-5 text-indigo-500" aria-hidden="true" />
           <CardTitle className={compact ? 'text-base' : 'text-lg'}>
             Mel-Spectrogram Visualization
           </CardTitle>

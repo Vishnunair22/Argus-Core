@@ -1,0 +1,58 @@
+
+> argus-frontend@1.0.0 build
+> next build
+
+  ▲ Next.js 14.2.35
+  - Environments: .env
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully
+   Linting and checking validity of types ...
+
+./src/app/analysis/[id]/page.tsx
+184:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/components/analysis/AnalysisForm.tsx
+212:17  Warning: Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images.  jsx-a11y/alt-text
+
+./src/components/modality/AudioAnalysisPanel.tsx
+627:13  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/components/results/TrustScoreGauge.tsx
+175:6  Warning: React Hook useEffect has a missing dependency: 'clampedScore'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+201:6  Warning: React Hook useEffect has missing dependencies: 'animationDuration' and 'displayScore'. Either include them or remove the dependency array.  react-hooks/exhaustive-deps
+
+./src/components/upload/FileCard.tsx
+125:15  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/components/upload/UploadZone.tsx
+274:13  Warning: Image elements must have an alt prop, either with meaningful text, or an empty string for decorative images.  jsx-a11y/alt-text
+
+./src/components/visualization/HeatmapViewer.tsx
+402:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+418:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/components/visualization/SpectrogramViewer.tsx
+350:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/components/visualization/TimelineChart.tsx
+286:6  Warning: React Hook useEffect has missing dependencies: 'chartConfig', 'handleFrameSelect', 'scores.length', and 'timelineData'. Either include them or remove the dependency array.  react-hooks/exhaustive-deps
+286:23  Warning: React Hook useEffect has a complex expression in the dependency array. Extract it to a separate variable so it can be statically checked.  react-hooks/exhaustive-deps
+
+./src/types/analysis.ts
+696:1  Warning: Assign object to a variable before exporting as module default  import/no-anonymous-default-export
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/basic-features/eslint#disabling-rules
+Failed to compile.
+
+./playwright.config.ts:22:39
+Type error: Cannot find module '@playwright/test' or its corresponding type declarations.
+
+[0m [90m 20 |[39m [90m */[39m[0m
+[0m [90m 21 |[39m[0m
+[0m[31m[1m>[22m[39m[90m 22 |[39m [36mimport[39m { defineConfig[33m,[39m devices } [36mfrom[39m [32m'@playwright/test'[39m[33m;[39m[0m
+[0m [90m    |[39m                                       [31m[1m^[22m[39m[0m
+[0m [90m 23 |[39m [36mimport[39m path [36mfrom[39m [32m'path'[39m[33m;[39m[0m
+[0m [90m 24 |[39m[0m
+[0m [90m 25 |[39m [90m// Get environment variables[39m[0m
+Next.js build worker exited with code: 1 and signal: null

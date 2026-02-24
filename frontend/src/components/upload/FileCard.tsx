@@ -61,7 +61,7 @@ function FileTypeIcon({ mimeType, className }: { mimeType: string; className?: s
   
   switch (category) {
     case 'video':
-      return <FileVideo className={cn('text-cyan-500', className)} />;
+      return <FileVideo className={cn('text-blue-500', className)} />;
     case 'audio':
       return <FileAudio className={cn('text-purple-500', className)} />;
     case 'image':

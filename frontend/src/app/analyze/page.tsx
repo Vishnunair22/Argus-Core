@@ -19,6 +19,7 @@ import { UploadZone } from '@/components/upload/UploadZone';
 import { useUploadStore } from '@/store/uploadStore';
 import { useAnalysis, DEFAULT_ANALYSIS_OPTIONS } from '@/hooks/useAnalysis';
 import { playTransitionSound, playCompletionSound } from '@/utils/audio';
+import { useAudioUX } from '@/hooks/useAudioUX';
 
 // ============== ANIMATION VARIANTS ==============
 
@@ -78,6 +79,9 @@ export default function AnalyzePage() {
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
+  // Audio Feedback
+  const { playClick, playSuccess } = useAudioUX();
+
   // Play success sound when file is selected
   useEffect(() => {
     if (file && isModalOpen) {
@@ -128,12 +132,14 @@ export default function AnalyzePage() {
     setSubmitError(null);
 
     try {
+      playClick(); // Button click feedback
       playTransitionSound();
       const result = await submitAnalysis.mutateAsync({
         file,
         options: DEFAULT_ANALYSIS_OPTIONS,
       });
       playCompletionSound();
+      playSuccess(); // Upload success sound
 
       // Trigger cinematic exit transition
       setIsTransitioning(true);
@@ -147,7 +153,7 @@ export default function AnalyzePage() {
       setSubmitError(err instanceof Error ? err.message : 'Analysis failed. Please try again.');
       setIsSubmitting(false);
     }
-  }, [file, isSubmitting, submitAnalysis, router]);
+  }, [file, isSubmitting, submitAnalysis, router, playClick, playSuccess]);
 
   // File info for display
   const fileCategory = file ? getFileCategory(file.type) : null;
@@ -330,7 +336,7 @@ export default function AnalyzePage() {
                           whileTap={{ scale: 0.98 }}
                           onClick={handleBeginAnalysis}
                           disabled={isSubmitting}
-                          className="flex-[1.5] flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-gradient-to-r from-cyan-500 to-teal-500 text-white font-semibold text-sm shadow-[0_0_15px_rgba(8,145,178,0.3)] hover:shadow-[0_0_25px_rgba(8,145,178,0.5)] transition-all duration-300 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                          className="flex-[1.5] flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-gradient-to-r from-blue-500 to-indigo-500 text-white font-semibold text-sm shadow-[0_0_15px_rgba(8,145,178,0.3)] hover:shadow-[0_0_25px_rgba(8,145,178,0.5)] transition-all duration-300 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                         >
                           {isSubmitting ? (
                             <>

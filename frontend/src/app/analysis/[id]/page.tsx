@@ -30,8 +30,12 @@ import {
   ArrowRight,
   ScanLine,
   Activity,
-  Database
+  Database,
+  Expand,
+  BarChart2,
+  Zap
 } from 'lucide-react';
+import { useAudioUX } from '@/hooks/useAudioUX';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { ForensicBackground } from '@/components/ui/ForensicBackground';
@@ -235,7 +239,7 @@ function NeonProgressBar({ progress, status }: { progress: number; status: strin
           initial={{ width: 0 }}
           animate={{ width: `${progress}%` }}
           transition={{ duration: 0.6, ease: 'easeOut' }}
-          className="h-full rounded-full bg-gradient-to-r from-teal-500 via-cyan-500 to-argus-accent-cyan shadow-[0_0_20px_rgba(56,189,248,0.6)] relative"
+          className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-blue-500 to-argus-accent-cyan shadow-[0_0_20px_rgba(56,189,248,0.6)] relative"
         >
           <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full blur-[3px] opacity-80" />
         </motion.div>
@@ -250,33 +254,36 @@ function ForensicHeader({ analysisId }: { analysisId: string }) {
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-background/80 backdrop-blur-xl">
       <div className="container flex h-16 items-center justify-between">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 lg:border-r border-white/10 pr-4">
           <Link href="/">
-            <motion.button
-              whileHover={{ x: -3 }}
-              whileTap={{ scale: 0.95 }}
-              className="flex items-center gap-2 text-sm text-muted-foreground hover:text-white transition-colors cursor-pointer"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Back
-            </motion.button>
+            <div className="flex items-center gap-2 font-bold text-lg">
+              <div className="relative w-6 h-6 flex items-center justify-center">
+                <div className="absolute inset-0 border border-blue-500/30 rounded-full animate-[spin_10s_linear_infinite]" />
+                <div className="w-2 h-2 bg-blue-500 rounded-full shadow-[0_0_8px_rgba(59,130,246,0.8)]" />
+              </div>
+              <span className="font-mono tracking-tight hidden sm:block">
+                ARGUS <span className="text-blue-500">CORE</span>
+              </span>
+            </div>
           </Link>
-          <div className="hidden sm:block">
-            <h1 className="text-lg font-semibold">Analysis</h1>
-            <p className="text-[10px] text-slate-500 font-mono">{analysisId.slice(0, 12)}...</p>
+        </div>
+
+        <div className="flex flex-1 items-center gap-4 pl-0 lg:pl-4 overflow-hidden">
+          <div className="hidden sm:block overflow-hidden">
+            <h1 className="text-sm font-semibold text-slate-300">Analysis ID</h1>
+            <p className="text-xs text-slate-500 font-mono break-all">{analysisId}</p>
           </div>
         </div>
 
         <Link href="/">
-          <div className="flex items-center gap-2 font-bold text-lg">
-            <div className="relative w-6 h-6 flex items-center justify-center">
-              <div className="absolute inset-0 border border-argus-accent-cyan/30 rounded-full animate-[spin_10s_linear_infinite]" />
-              <div className="w-2 h-2 bg-argus-accent-cyan rounded-full shadow-[0_0_8px_rgba(56,189,248,0.8)]" />
-            </div>
-            <span className="font-mono tracking-tight">
-              ARGUS <span className="text-argus-accent-cyan">CORE</span>
-            </span>
-          </div>
+          <motion.button
+            whileHover={{ x: -3 }}
+            whileTap={{ scale: 0.95 }}
+            className="flex flex-shrink-0 items-center gap-2 text-sm text-slate-400 hover:text-white transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back
+          </motion.button>
         </Link>
       </div>
     </header>
@@ -305,6 +312,25 @@ export default function AnalysisPage({ params }: AnalysisPageProps) {
 
   // API Data
   const { analysis, detail, isLoading, error: apiError, refetch, isComplete, isFailed, isInProgress } = useAnalysisDetail(analysisId);
+
+  // State for rendering control and audio playback
+  const [mounted, setMounted] = useState(false);
+  const { playReveal } = useAudioUX();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Play reveal sound when analysis data successfully loads
+  useEffect(() => {
+    if (analysis || detail) {
+      // Small timeout to allow the suspense/loader to fade and UI to actually render
+      const timer = setTimeout(() => {
+        playReveal();
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [analysis, detail, playReveal]);
 
   // Current status
   const currentStatus: AnalysisStatus = useMemo(() => {
@@ -403,11 +429,11 @@ export default function AnalysisPage({ params }: AnalysisPageProps) {
                 <h2 className="text-xl font-bold mb-2">Error Loading Analysis</h2>
                 <p className="text-sm text-slate-400 mb-6">{apiError.message || 'Failed to load analysis data.'}</p>
                 <div className="flex gap-3 justify-center">
-                  <Button variant="outline" size="sm" onClick={handleRefresh} className="gap-2 border-white/10 hover:bg-white/5">
+                  <Button onClick={handleRefresh} size="sm" className="gap-2 bg-slate-800/80 hover:bg-slate-700 hover:border-white/20 border border-white/10 text-white transition-all duration-300">
                     <RefreshCw className="h-4 w-4" /> Retry
                   </Button>
-                  <Button size="sm" onClick={handleHomeReset} className="gap-2 bg-gradient-to-r from-cyan-500 to-teal-500">
-                    <ArrowLeft className="h-4 w-4" /> Go to Home
+                  <Button onClick={handleHomeReset} size="sm" className="gap-2 bg-gradient-to-r from-slate-800 to-slate-900 hover:from-blue-900 hover:to-indigo-900 border border-blue-500/30 hover:border-blue-400/80 shadow-[0_0_10px_rgba(59,130,246,0.1)] hover:shadow-[0_0_20px_rgba(59,130,246,0.4)] text-slate-200 hover:text-white backdrop-blur-xl transition-all duration-300">
+                    <ArrowLeft className="h-4 w-4 text-blue-400" /> Go to Home
                   </Button>
                 </div>
               </div>
@@ -418,7 +444,7 @@ export default function AnalysisPage({ params }: AnalysisPageProps) {
     );
   }
 
-  // ============== PROGRESS STATE — THE STAR ============== 
+  // ============== PROGRESS STATE — THE STAR ==============
 
   if (isInProgress || !showResults || (currentStatus !== 'completed' && currentStatus !== 'failed')) {
     return (
@@ -504,10 +530,10 @@ export default function AnalysisPage({ params }: AnalysisPageProps) {
                   <p className="text-[11px] text-slate-600 mb-4 font-mono">Error: {progress.errorCode}</p>
                 )}
                 <div className="flex gap-3 justify-center">
-                  <Button size="sm" onClick={handleHomeReset} className="gap-2 bg-gradient-to-r from-cyan-500 to-teal-500">
-                    <ArrowLeft className="h-4 w-4" /> Go to Home
+                  <Button onClick={handleHomeReset} size="sm" className="gap-2 bg-gradient-to-r from-slate-800 to-slate-900 hover:from-blue-900 hover:to-indigo-900 border border-blue-500/30 hover:border-blue-400/80 shadow-[0_0_10px_rgba(59,130,246,0.1)] hover:shadow-[0_0_20px_rgba(59,130,246,0.4)] text-slate-200 hover:text-white backdrop-blur-xl transition-all duration-300">
+                    <ArrowLeft className="h-4 w-4 text-blue-400" /> Go to Home
                   </Button>
-                  <Button variant="outline" size="sm" onClick={handleRefresh} className="gap-2 border-white/10 hover:bg-white/5">
+                  <Button onClick={handleRefresh} size="sm" className="gap-2 bg-slate-800/80 hover:bg-slate-700 hover:border-white/20 border border-white/10 text-white transition-all duration-300">
                     <RefreshCw className="h-4 w-4" /> Refresh
                   </Button>
                 </div>
@@ -549,18 +575,18 @@ export default function AnalysisPage({ params }: AnalysisPageProps) {
           <div className="mx-auto max-w-6xl space-y-8" data-testid="analysis-results">
 
             {/* ═════════ TOP ROW: VERDICT + BREAKDOWN ═════════ */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
               {/* Left Column: Verdict Hero */}
-              <div className="lg:col-span-5 relative">
-                <div className="sticky top-24">
+              <div className="lg:col-span-5 relative h-full">
+                <div className="h-full">
                   <motion.div
                     initial={{ opacity: 0, x: 150 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.8, ease: 'easeOut' }}
-                    className="glass-panel p-8 md:p-10 text-center"
+                    className="glass-panel p-8 md:p-10 pb-6 text-center h-full flex flex-col justify-start"
                   >
                     {/* Animated SVG Gauge */}
-                    <div className="relative w-48 h-48 md:w-56 md:h-56 mx-auto mb-3">
+                    <div className="relative w-48 h-48 md:w-56 md:h-56 mx-auto -mt-4 -mb-4">
                       <svg viewBox="0 0 200 200" className="w-full h-full -rotate-90">
                         {/* Background circle */}
                         <circle cx="100" cy="100" r="85" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="10" />
@@ -582,7 +608,7 @@ export default function AnalysisPage({ params }: AnalysisPageProps) {
                             {overallScore >= 60 ? (
                               <>
                                 <stop offset="0%" stopColor="#22c55e" />
-                                <stop offset="100%" stopColor="#38bdf8" />
+                                <stop offset="100%" stopColor="#3b82f6" />
                               </>
                             ) : overallScore >= 40 ? (
                               <>
@@ -643,7 +669,7 @@ export default function AnalysisPage({ params }: AnalysisPageProps) {
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 2.5 }}
-                        className="text-sm text-slate-400 mt-2 max-w-md mx-auto"
+                        className="text-sm text-slate-400 mt-0 max-w-md mx-auto"
                       >
                         {verdictConfig?.description}
                       </motion.p>
@@ -758,10 +784,10 @@ export default function AnalysisPage({ params }: AnalysisPageProps) {
                   <h3 className="text-xs font-semibold text-slate-400 mb-4 uppercase tracking-wider flex items-center gap-2">
                     <Database size={14} /> Details
                   </h3>
-                  <div className="space-y-4 text-sm">
-                    <div className="flex items-center justify-between border-b border-white/5 pb-2">
-                      <span className="text-slate-500">ID</span>
-                      <span className="font-mono text-xs text-slate-300 ml-4 truncate" title={analysisId}>{analysisId.slice(0, 12)}...</span>
+                  <div className="space-y-4 text-sm mt-4">
+                    <div className="flex items-start justify-between border-b border-white/5 pb-2">
+                      <span className="text-slate-500 shrink-0 mt-0.5">ID</span>
+                      <span className="font-mono text-xs text-slate-300 ml-4 break-all text-right">{analysisId}</span>
                     </div>
                     <div className="flex items-center justify-between border-b border-white/5 pb-2">
                       <span className="text-slate-500">Started</span>
@@ -833,15 +859,15 @@ export default function AnalysisPage({ params }: AnalysisPageProps) {
         >
           <div className="container flex items-center justify-center gap-3 py-3">
             {(analysis?.report_url || detail?.report_url) && (
-              <Button onClick={handleDownloadReport} size="sm" className="gap-2 bg-gradient-to-r from-cyan-500 to-teal-500 shadow-[0_0_15px_rgba(8,145,178,0.3)] hover:shadow-[0_0_25px_rgba(8,145,178,0.5)] transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98]">
+              <Button onClick={handleDownloadReport} size="sm" className="gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 shadow-[0_0_15px_rgba(59,130,246,0.3)] hover:shadow-[0_0_25px_rgba(59,130,246,0.5)] transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98]">
                 <Download className="h-4 w-4" /> Report
               </Button>
             )}
-            <Button variant="outline" size="sm" onClick={handleShare} className="gap-2 bg-white/[0.02] border-white/10 hover:bg-white/[0.08] hover:border-white/20 hover:text-white backdrop-blur-md transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] text-slate-300">
-              <Share2 className="h-4 w-4" /> Share
+            <Button onClick={handleShare} size="sm" className="gap-2 bg-gradient-to-r from-slate-800/90 to-slate-900/90 hover:from-blue-900/90 hover:to-indigo-900/90 border border-blue-500/40 hover:border-blue-400/80 shadow-[0_0_15px_rgba(59,130,246,0.15)] hover:shadow-[0_0_25px_rgba(59,130,246,0.5)] text-slate-100 hover:text-white backdrop-blur-xl transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98]">
+              <Share2 className="h-4 w-4 text-blue-400" /> Share
             </Button>
-            <Button variant="outline" size="sm" onClick={handleHomeReset} className="gap-2 bg-white/[0.02] border-white/10 hover:bg-white/[0.08] hover:border-white/20 hover:text-white backdrop-blur-md transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] text-slate-300">
-              <ArrowRight className="h-4 w-4" /> Go to Home
+            <Button onClick={handleHomeReset} size="sm" className="gap-2 bg-gradient-to-r from-slate-800/90 to-slate-900/90 hover:from-blue-900/90 hover:to-indigo-900/90 border border-blue-500/40 hover:border-blue-400/80 shadow-[0_0_15px_rgba(59,130,246,0.15)] hover:shadow-[0_0_25px_rgba(59,130,246,0.5)] text-slate-100 hover:text-white backdrop-blur-xl transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98]">
+              <ArrowRight className="h-4 w-4 text-blue-400" /> Go to Home
             </Button>
           </div>
         </motion.div>

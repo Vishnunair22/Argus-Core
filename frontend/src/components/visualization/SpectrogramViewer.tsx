@@ -429,7 +429,7 @@ export function SpectrogramViewer({
       <CardHeader className={compact ? 'pb-2' : undefined}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <BarChart3 className="h-5 w-5 text-teal-500" aria-hidden="true" />
+            <BarChart3 className="h-5 w-5 text-indigo-500" aria-hidden="true" />
             <CardTitle className={compact ? 'text-base' : 'text-lg'}>
               {title}
             </CardTitle>
@@ -507,7 +507,7 @@ function EmptySpectrogramViewer({
     <Card className={className}>
       <CardHeader className={compact ? 'pb-2' : undefined}>
         <div className="flex items-center gap-2">
-          <BarChart3 className="h-5 w-5 text-teal-500" aria-hidden="true" />
+          <BarChart3 className="h-5 w-5 text-indigo-500" aria-hidden="true" />
           <CardTitle className={compact ? 'text-base' : 'text-lg'}>
             {title || 'Mel-Spectrogram Analysis'}
           </CardTitle>

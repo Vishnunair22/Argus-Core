@@ -152,7 +152,7 @@ const MODALITY_CONFIG: Record<string, {
  * Category colors for visual grouping
  */
 const CATEGORY_COLORS: Record<string, string> = {
-  video: 'text-cyan-500',
+  video: 'text-blue-500',
   audio: 'text-purple-500',
   text: 'text-amber-500',
   metadata: 'text-slate-500',

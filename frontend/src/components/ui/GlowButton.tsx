@@ -23,7 +23,7 @@ export const GlowButton = ({ children, className = '', ...props }: GlowButtonPro
             className={`
         relative group flex items-center justify-center gap-2 md:gap-3
         px-6 py-3 md:px-8 md:py-4
-        bg-gradient-to-r from-cyan-500 to-teal-500
+        bg-gradient-to-r from-blue-600 to-indigo-600
         rounded-full text-white font-semibold
         text-base md:text-lg
         shadow-[0_0_15px_rgba(59,130,246,0.4)] md:shadow-[0_0_20px_rgba(59,130,246,0.5)]
@@ -34,7 +34,7 @@ export const GlowButton = ({ children, className = '', ...props }: GlowButtonPro
       `}
             {...props}
         >
-            <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full" />
+            <div className="absolute inset-0 rounded-full bg-blue-500 blur-xl opacity-40 group-hover:opacity-70 transition-opacity duration-300 pointer-events-none" />
 
             <span className="relative z-10 flex items-center gap-2">
                 {children}

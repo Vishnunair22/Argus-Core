@@ -76,7 +76,7 @@ function getDoiUrl(doi: string): string {
 function getMethodCategory(methodName: string): string {
   const method = methodName.toLowerCase();
   if (method.includes('gradcam') || method.includes('attention')) {
-    return 'bg-cyan-500/10 text-cyan-500 border-cyan-500/20';
+    return 'bg-blue-500/10 text-blue-500 border-blue-500/20';
   }
   if (method.includes('dct') || method.includes('frequency')) {
     return 'bg-purple-500/10 text-purple-500 border-purple-500/20';

@@ -194,15 +194,15 @@
 
   /* ── Background Gradients ── */
   .gradient-cyan-blue {
-    @apply bg-gradient-to-r from-cyan-500 to-teal-500;
+    @apply bg-gradient-to-r from-cyan-500 to-blue-600;
   }
 
   .gradient-blue-indigo {
-    @apply bg-gradient-to-r from-teal-500 to-emerald-500;
+    @apply bg-gradient-to-r from-blue-600 to-indigo-600;
   }
 
   .gradient-blue-purple {
-    @apply bg-gradient-to-r from-cyan-500 to-purple-500;
+    @apply bg-gradient-to-r from-blue-600 to-purple-600;
   }
 
   .gradient-red-orange {
@@ -211,15 +211,15 @@
 
   /* ── Text Gradients ── */
   .text-gradient-cyan {
-    @apply bg-gradient-to-r from-cyan-400 to-teal-400 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent;
   }
 
   .text-gradient-blue {
-    @apply bg-gradient-to-r from-teal-400 to-emerald-400 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-blue-400 to-indigo-500 bg-clip-text text-transparent;
   }
 
   .text-gradient-purple {
-    @apply bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent;
   }
 
   /* ── Animated gradient border ── */

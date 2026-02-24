@@ -149,8 +149,8 @@ export function getVerdictBgColor(verdict: Verdict): string {
 export function getStatusColor(status: AnalysisStatus): string {
   const colors: Record<AnalysisStatus, string> = {
     pending: 'text-gray-500',
-    preprocessing: 'text-cyan-500',
-    analyzing: 'text-teal-500',
+    preprocessing: 'text-blue-500',
+    analyzing: 'text-indigo-500',
     aggregating: 'text-purple-500',
     completed: 'text-green-500',
     failed: 'text-red-500',

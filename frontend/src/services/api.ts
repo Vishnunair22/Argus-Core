@@ -110,7 +110,25 @@ export function isAxiosError(error: unknown): error is AxiosError<ErrorResponse>
  */
 export function getErrorMessage(error: unknown): string {
   if (isAxiosError(error)) {
-    return error.response?.data?.message ?? error.message ?? 'An unexpected error occurred';
+    // Handle FastAPI validation errors (detail array)
+    const responseData = error.response?.data as Record<string, unknown> | undefined;
+    const detail = responseData?.detail;
+    if (Array.isArray(detail) && detail.length > 0) {
+      // FastAPI validation errors
+      const firstError = detail[0] as Record<string, unknown>;
+      if (firstError?.msg) {
+        return String(firstError.msg);
+      }
+    }
+    // Handle standard error messages
+    if (responseData?.message) {
+      return String(responseData.message);
+    }
+    // Handle network errors (no response)
+    if (!error.response && error.message) {
+      return error.message;
+    }
+    return 'An unexpected error occurred';
   }
   if (error instanceof Error) {
     return error.message;

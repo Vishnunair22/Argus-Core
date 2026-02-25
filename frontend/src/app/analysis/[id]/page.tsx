@@ -591,73 +591,102 @@ export default function AnalysisPage({ params }: AnalysisPageProps) {
                     transition={{ duration: 0.8, ease: 'easeOut' }}
                     className="glass-panel p-8 md:p-10 pb-6 text-center h-full flex flex-col justify-start"
                   >
-                    {/* Animated SVG Gauge */}
-                    <div className="relative w-48 h-48 md:w-56 md:h-56 mx-auto -mt-4 -mb-4">
-                      <svg viewBox="0 0 200 200" className="w-full h-full -rotate-90">
-                        {/* Background circle */}
-                        <circle cx="100" cy="100" r="85" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="10" />
-                        {/* Score arc */}
-                        <motion.circle
-                          cx="100" cy="100" r="85"
-                          fill="none"
-                          strokeWidth="10"
-                          strokeLinecap="round"
-                          stroke="url(#scoreGradient)"
-                          strokeDasharray={`${2 * Math.PI * 85}`}
-                          initial={{ strokeDashoffset: 2 * Math.PI * 85 }}
-                          animate={{ strokeDashoffset: 2 * Math.PI * 85 * (1 - overallScore / 100) }}
-                          transition={{ duration: 2, delay: 0.3, ease: 'easeOut' }}
-                          style={{ filter: 'drop-shadow(0 0 8px rgba(56,189,248,0.5))' }}
-                        />
-                        <defs>
-                          <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                            {overallScore >= 60 ? (
-                              <>
-                                <stop offset="0%" stopColor="#22c55e" />
-                                <stop offset="100%" stopColor="#3b82f6" />
-                              </>
-                            ) : overallScore >= 40 ? (
-                              <>
-                                <stop offset="0%" stopColor="#eab308" />
-                                <stop offset="100%" stopColor="#f97316" />
-                              </>
-                            ) : (
-                              <>
-                                <stop offset="0%" stopColor="#f97316" />
-                                <stop offset="100%" stopColor="#ef4444" />
-                              </>
-                            )}
-                          </linearGradient>
-                        </defs>
-                      </svg>
-
-                      {/* Score number inside */}
-                      <div className="absolute inset-0 flex flex-col items-center justify-center rotate-0">
-                        <motion.span
-                          initial={{ opacity: 0, scale: 0.5 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          transition={{ delay: 1, duration: 0.5, type: 'spring' as const, stiffness: 200 }}
-                          className={cn('text-5xl md:text-6xl font-bold tabular-nums', getScoreColor(overallScore))}
-                        >
-                          {overallScore}
-                        </motion.span>
-                        <span className="text-xs text-slate-500 mt-1">/ 100</span>
-                      </div>
-
-                      {/* Outer glow ring */}
+                    {/* Modern Score Display */}
+                    <div className="relative py-6">
+                      {/* Glowing background effect */}
                       <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: [0.3, 0.6, 0.3] }}
-                        transition={{ repeat: Infinity, duration: 3 }}
-                        className="absolute inset-0 rounded-full"
-                        style={{
-                          boxShadow: overallScore >= 60
-                            ? '0 0 40px rgba(34,197,94,0.15), inset 0 0 40px rgba(34,197,94,0.05)'
-                            : overallScore >= 40
-                              ? '0 0 40px rgba(234,179,8,0.15), inset 0 0 40px rgba(234,179,8,0.05)'
-                              : '0 0 40px rgba(239,68,68,0.15), inset 0 0 40px rgba(239,68,68,0.05)',
-                        }}
-                      />
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.8 }}
+                        className="absolute inset-0 flex items-center justify-center"
+                      >
+                        <div 
+                          className={cn(
+                            "w-40 h-40 rounded-2xl blur-3xl opacity-30",
+                            overallScore >= 60 ? "bg-gradient-to-br from-green-500 to-cyan-500" :
+                            overallScore >= 40 ? "bg-gradient-to-br from-yellow-500 to-orange-500" :
+                            "bg-gradient-to-br from-orange-500 to-red-500"
+                          )}
+                        />
+                      </motion.div>
+
+                      {/* Score container */}
+                      <div className="relative flex flex-col items-center justify-center">
+                        {/* Main score with cyber styling */}
+                        <motion.div
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: 0.3, duration: 0.6 }}
+                          className="relative"
+                        >
+                          {/* Decorative brackets */}
+                          <div className="absolute -left-6 top-1/2 -translate-y-1/2 text-cyan-500/40 text-4xl font-mono">[</div>
+                          <div className="absolute -right-6 top-1/2 -translate-y-1/2 text-cyan-500/40 text-4xl font-mono">]</div>
+                          
+                          {/* Score number */}
+                          <motion.span
+                            initial={{ opacity: 0, scale: 0.5 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ delay: 0.6, duration: 0.5, type: 'spring' as const, stiffness: 200 }}
+                            className={cn(
+                              'text-7xl md:text-8xl font-black tabular-nums tracking-tighter',
+                              'bg-clip-text text-transparent bg-gradient-to-b',
+                              overallScore >= 60 ? 'from-green-400 via-emerald-400 to-cyan-400' :
+                              overallScore >= 40 ? 'from-yellow-400 via-amber-400 to-orange-400' :
+                              'from-orange-400 via-red-400 to-rose-500'
+                            )}
+                            style={{
+                              textShadow: overallScore >= 60 
+                                ? '0 0 40px rgba(34,197,94,0.5), 0 0 80px rgba(34,197,94,0.3)' 
+                                : overallScore >= 40 
+                                  ? '0 0 40px rgba(234,179,8,0.5), 0 0 80px rgba(234,179,8,0.3)'
+                                  : '0 0 40px rgba(239,68,68,0.5), 0 0 80px rgba(239,68,68,0.3)',
+                              filter: 'drop-shadow(0 0 20px currentColor)'
+                            }}
+                          >
+                            {overallScore}
+                          </motion.span>
+                        </motion.div>
+
+                        {/* Score bar indicator */}
+                        <motion.div
+                          initial={{ opacity: 0, width: 0 }}
+                          animate={{ opacity: 1, width: '80%' }}
+                          transition={{ delay: 1, duration: 1 }}
+                          className="relative h-1.5 bg-slate-800/50 rounded-full mt-4 mb-2 overflow-hidden"
+                        >
+                          <motion.div
+                            initial={{ width: 0 }}
+                            animate={{ width: `${overallScore}%` }}
+                            transition={{ delay: 1.2, duration: 1.5, ease: 'easeOut' }}
+                            className={cn(
+                              "absolute inset-y-0 left-0 rounded-full",
+                              overallScore >= 60 ? 'bg-gradient-to-r from-green-500 to-cyan-400' :
+                              overallScore >= 40 ? 'bg-gradient-to-r from-yellow-500 to-orange-400' :
+                              'bg-gradient-to-r from-orange-500 to-red-500'
+                            )}
+                            style={{
+                              boxShadow: overallScore >= 60 
+                                ? '0 0 10px rgba(34,197,94,0.8)' 
+                                : overallScore >= 40 
+                                  ? '0 0 10px rgba(234,179,8,0.8)'
+                                  : '0 0 10px rgba(239,68,68,0.8)'
+                            }}
+                          />
+                        </motion.div>
+
+                        {/* Score label */}
+                        <motion.div
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ delay: 1.4 }}
+                          className="flex items-center gap-2 text-slate-500 text-sm font-mono"
+                        >
+                          <span className="text-cyan-500/60">TRUST_SCORE</span>
+                          <span className="text-slate-600">/</span>
+                          <span>100</span>
+                        </motion.div>
+                      </div>
                     </div>
 
                     {/* Verdict typewriter */}

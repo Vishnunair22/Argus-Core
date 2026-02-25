@@ -49,11 +49,14 @@ export type DefenseLevel = 'none' | 'standard' | 'aggressive';
 
 /**
  * Trust Score with overall score and confidence
+ * Note: Backend uses 'value' field, frontend maps it to 'overall'
  */
 export interface TrustScore {
-  overall: number;      // 0-100
+  overall: number;      // 0-100 (mapped from backend 'value')
+  value?: number;       // Backend field name (for compatibility)
   confidence: number;   // 0-1
-  breakdown: ScoreBreakdown;
+  calibrated?: boolean; // Whether Platt calibration was applied
+  breakdown?: ScoreBreakdown;
 }
 
 /**

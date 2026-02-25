@@ -237,10 +237,17 @@ export const analysisApi = {
  * Transform backend snake_case response to frontend camelCase
  */
 function transformAnalysisResponse(data: AnalysisResponse | Record<string, unknown>): AnalysisResponse {
+  // Transform trust_score to map backend 'value' to frontend 'overall'
+  const trustScore = data.trust_score as Record<string, unknown> | undefined;
+  const transformedTrustScore = trustScore ? {
+    ...trustScore,
+    overall: trustScore.value ?? trustScore.overall ?? 0,  // Map 'value' to 'overall'
+  } : undefined;
+
   return {
     analysis_id: data.analysis_id as string,
     status: data.status as AnalysisResponse['status'],
-    trust_score: data.trust_score as AnalysisResponse['trust_score'],
+    trust_score: transformedTrustScore as AnalysisResponse['trust_score'],
     verdict: data.verdict as AnalysisResponse['verdict'],
     explanation: data.explanation as AnalysisResponse['explanation'],
     report_url: data.report_url as string | undefined,

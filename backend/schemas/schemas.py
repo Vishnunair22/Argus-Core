@@ -619,6 +619,7 @@ class AnalysisResponse(BaseSchema):
     report_url: Optional[str] = None
     created_at: datetime
     completed_at: Optional[datetime] = None
+    input: Optional[FileInput] = None
     # XAI Enhancement Fields
     heatmap_urls: List[str] = Field(
         default_factory=list,

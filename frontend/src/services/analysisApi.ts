@@ -246,6 +246,7 @@ function transformAnalysisResponse(data: AnalysisResponse | Record<string, unkno
     report_url: data.report_url as string | undefined,
     created_at: data.created_at as string,
     completed_at: data.completed_at as string | undefined,
+    input: data.input as AnalysisResponse['input'],
   };
 }
 

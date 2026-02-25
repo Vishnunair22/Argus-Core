@@ -614,6 +614,13 @@ class StorageClient(IStorage):
             object_key,
             expires=timedelta(seconds=expires_seconds)
         )
+        
+        # Replace internal Docker hostname with localhost for browser access
+        # When running in Docker, MinIO is accessed via 'minio:9000' internally
+        # but browsers need 'localhost:9000'
+        if url and 'minio:9000' in url:
+            url = url.replace('minio:9000', 'localhost:9000')
+        
         return url
     
     async def delete_file(

@@ -72,7 +72,7 @@ vi.mock('@/components/results/VerdictBadge', () => ({
     <div data-testid="verdict-badge-hero">{verdict}</div>
   ),
   VerdictBadgeSkeleton: () => <div data-testid="verdict-skeleton" />,
-  getVerdictFromScore: (score: number) => 
+  getVerdictFromScore: (score: number) =>
     score >= 80 ? 'authentic' : score >= 40 ? 'uncertain' : 'fake',
 }));
 
@@ -92,6 +92,16 @@ vi.mock('@/components/results/ExplanationPanel', () => ({
     </div>
   ),
   ExplanationPanelSkeleton: () => <div data-testid="explanation-skeleton" />,
+}));
+
+vi.mock('@/components/results/ExportModal', () => ({
+  ExportModal: ({ isOpen, onClose }: any) =>
+    isOpen ? <div data-testid="export-modal"><button onClick={onClose}>Close</button></div> : null,
+}));
+
+vi.mock('@/utils/audio', () => ({
+  playExportClickSound: vi.fn(),
+  playDownloadCompleteSound: vi.fn(),
 }));
 
 // Mock Next.js Link
@@ -213,37 +223,37 @@ describe('ResultsPanel Component', () => {
   describe('Loading States', () => {
     it('shows skeleton when loading', () => {
       setupMockAnalysisDetail({ isLoading: true });
-      
+
       renderWithProviders(
         <ResultsPanel analysisId={MOCK_ANALYSIS_ID} />
       );
-      
+
       expect(screen.getByTestId('results-panel-skeleton')).toBeInTheDocument();
     });
 
     it('shows skeleton when detail is loading', () => {
-      setupMockAnalysisDetail({ 
-        isLoading: false, 
-        isDetailLoading: true 
+      setupMockAnalysisDetail({
+        isLoading: false,
+        isDetailLoading: true
       });
-      
+
       renderWithProviders(
         <ResultsPanel analysisId={MOCK_ANALYSIS_ID} />
       );
-      
+
       expect(screen.getByTestId('results-panel-skeleton')).toBeInTheDocument();
     });
 
     it('renders skeleton with correct variant', () => {
       setupMockAnalysisDetail({ isLoading: true });
-      
+
       renderWithProviders(
-        <ResultsPanel 
+        <ResultsPanel
           analysisId={MOCK_ANALYSIS_ID}
           variant="compact"
         />
       );
-      
+
       // Skeleton should be rendered (exact structure depends on variant)
       expect(screen.queryByTestId('results-panel-skeleton')).toBeInTheDocument();
     });
@@ -253,16 +263,16 @@ describe('ResultsPanel Component', () => {
 
   describe('Error States', () => {
     it('shows error message when fetch fails', () => {
-      setupMockAnalysisDetail({ 
+      setupMockAnalysisDetail({
         error: new Error('Failed to fetch results'),
         analysis: null,
         detail: null,
       });
-      
+
       renderWithProviders(
         <ResultsPanel analysisId={MOCK_ANALYSIS_ID} />
       );
-      
+
       expect(screen.getByTestId('results-panel-error')).toBeInTheDocument();
       expect(screen.getByText(/Failed to Load Results/i)).toBeInTheDocument();
       expect(screen.getByText(/Failed to fetch results/i)).toBeInTheDocument();
@@ -270,20 +280,20 @@ describe('ResultsPanel Component', () => {
 
     it('shows retry button on error', () => {
       const mockRefetch = vi.fn();
-      setupMockAnalysisDetail({ 
+      setupMockAnalysisDetail({
         error: new Error('Network error'),
         analysis: null,
         detail: null,
         refetch: mockRefetch,
       });
-      
+
       renderWithProviders(
         <ResultsPanel analysisId={MOCK_ANALYSIS_ID} />
       );
-      
+
       const retryButton = screen.getByRole('button', { name: /Retry/i });
       expect(retryButton).toBeInTheDocument();
-      
+
       fireEvent.click(retryButton);
       expect(mockRefetch).toHaveBeenCalledTimes(1);
     });
@@ -293,7 +303,7 @@ describe('ResultsPanel Component', () => {
 
   describe('Failed Analysis State', () => {
     it('shows failed message when analysis failed', () => {
-      setupMockAnalysisDetail({ 
+      setupMockAnalysisDetail({
         isFailed: true,
         analysis: {
           ...MOCK_DETAIL_RESPONSE,
@@ -303,29 +313,29 @@ describe('ResultsPanel Component', () => {
           },
         },
       });
-      
+
       renderWithProviders(
         <ResultsPanel analysisId={MOCK_ANALYSIS_ID} />
       );
-      
+
       expect(screen.getByTestId('results-panel-failed')).toBeInTheDocument();
       expect(screen.getByText(/Analysis Failed/i)).toBeInTheDocument();
       expect(screen.getByText(/Analysis failed due to invalid input/i)).toBeInTheDocument();
     });
 
     it('shows "Try Another File" button on failed analysis', () => {
-      setupMockAnalysisDetail({ 
+      setupMockAnalysisDetail({
         isFailed: true,
         analysis: {
           ...MOCK_DETAIL_RESPONSE,
           status: 'failed',
         },
       });
-      
+
       renderWithProviders(
         <ResultsPanel analysisId={MOCK_ANALYSIS_ID} />
       );
-      
+
       const tryButton = screen.getByRole('button', { name: /Try Another File/i });
       expect(tryButton).toBeInTheDocument();
     });
@@ -335,15 +345,15 @@ describe('ResultsPanel Component', () => {
 
   describe('Pending/Incomplete State', () => {
     it('shows pending message when not complete', () => {
-      setupMockAnalysisDetail({ 
+      setupMockAnalysisDetail({
         isComplete: false,
         analysis: null,
       });
-      
+
       renderWithProviders(
         <ResultsPanel analysisId={MOCK_ANALYSIS_ID} />
       );
-      
+
       expect(screen.getByTestId('results-panel-pending')).toBeInTheDocument();
       expect(screen.getByText(/Analysis is still in progress/i)).toBeInTheDocument();
     });
@@ -353,7 +363,7 @@ describe('ResultsPanel Component', () => {
 
   describe('Complete State - Full Results', () => {
     beforeEach(() => {
-      setupMockAnalysisDetail({ 
+      setupMockAnalysisDetail({
         isComplete: true,
         analysis: MOCK_DETAIL_RESPONSE,
         detail: MOCK_DETAIL_RESPONSE,
@@ -367,7 +377,7 @@ describe('ResultsPanel Component', () => {
       renderWithProviders(
         <ResultsPanel analysisId={MOCK_ANALYSIS_ID} />
       );
-      
+
       expect(screen.getByTestId('results-panel')).toBeInTheDocument();
     });
 
@@ -375,7 +385,7 @@ describe('ResultsPanel Component', () => {
       renderWithProviders(
         <ResultsPanel analysisId={MOCK_ANALYSIS_ID} />
       );
-      
+
       expect(screen.getByTestId('trust-score-gauge')).toBeInTheDocument();
       expect(screen.getByText(/Score: 85.5/)).toBeInTheDocument();
     });
@@ -384,52 +394,52 @@ describe('ResultsPanel Component', () => {
       renderWithProviders(
         <ResultsPanel analysisId={MOCK_ANALYSIS_ID} />
       );
-      
+
       expect(screen.getByTestId('verdict-badge')).toBeInTheDocument();
       expect(screen.getByText('authentic')).toBeInTheDocument();
     });
 
     it('displays explanation when showExplanation is true', () => {
       renderWithProviders(
-        <ResultsPanel 
+        <ResultsPanel
           analysisId={MOCK_ANALYSIS_ID}
           showExplanation
         />
       );
-      
+
       expect(screen.getByText(/This media appears to be authentic/i)).toBeInTheDocument();
     });
 
     it('displays score breakdown when showBreakdown is true', () => {
       renderWithProviders(
-        <ResultsPanel 
+        <ResultsPanel
           analysisId={MOCK_ANALYSIS_ID}
           showBreakdown
         />
       );
-      
+
       expect(screen.getByTestId('score-breakdown')).toBeInTheDocument();
     });
 
     it('hides explanation when showExplanation is false', () => {
       renderWithProviders(
-        <ResultsPanel 
+        <ResultsPanel
           analysisId={MOCK_ANALYSIS_ID}
           showExplanation={false}
         />
       );
-      
+
       expect(screen.queryByTestId('explanation-panel')).not.toBeInTheDocument();
     });
 
     it('hides breakdown when showBreakdown is false', () => {
       renderWithProviders(
-        <ResultsPanel 
+        <ResultsPanel
           analysisId={MOCK_ANALYSIS_ID}
           showBreakdown={false}
         />
       );
-      
+
       expect(screen.queryByTestId('score-breakdown')).not.toBeInTheDocument();
     });
   });
@@ -438,80 +448,59 @@ describe('ResultsPanel Component', () => {
 
   describe('Action Buttons', () => {
     beforeEach(() => {
-      setupMockAnalysisDetail({ 
+      setupMockAnalysisDetail({
         isComplete: true,
         analysis: MOCK_DETAIL_RESPONSE,
         detail: MOCK_DETAIL_RESPONSE,
-      });
-      setupMockReport({
-        data: { reportUrl: 'https://example.com/report.pdf' },
       });
     });
 
     it('shows action buttons when showActions is true', () => {
       renderWithProviders(
-        <ResultsPanel 
+        <ResultsPanel
           analysisId={MOCK_ANALYSIS_ID}
           showActions
         />
       );
-      
+
       expect(screen.getByTestId('results-actions')).toBeInTheDocument();
     });
 
     it('hides action buttons when showActions is false', () => {
       renderWithProviders(
-        <ResultsPanel 
+        <ResultsPanel
           analysisId={MOCK_ANALYSIS_ID}
           showActions={false}
         />
       );
-      
+
       expect(screen.queryByTestId('results-actions')).not.toBeInTheDocument();
     });
 
-    it('calls onDownloadReport when download button is clicked', async () => {
-      const mockDownload = vi.fn();
-      
+    it('shows Export button and opens modal when clicked', async () => {
       renderWithProviders(
-        <ResultsPanel 
+        <ResultsPanel
           analysisId={MOCK_ANALYSIS_ID}
           showActions
-          onDownloadReport={mockDownload}
         />
       );
-      
-      const downloadButton = screen.getByRole('button', { name: /Download Report/i });
-      await userEvent.click(downloadButton);
-      
-      expect(mockDownload).toHaveBeenCalledTimes(1);
-    });
 
-    it('calls onShare when share button is clicked', async () => {
-      const mockShare = vi.fn();
-      
-      renderWithProviders(
-        <ResultsPanel 
-          analysisId={MOCK_ANALYSIS_ID}
-          showActions
-          onShare={mockShare}
-        />
-      );
-      
-      const shareButton = screen.getByRole('button', { name: /Share/i });
-      await userEvent.click(shareButton);
-      
-      expect(mockShare).toHaveBeenCalledTimes(1);
+      const exportButton = screen.getByRole('button', { name: /Export/i });
+      expect(exportButton).toBeInTheDocument();
+
+      await userEvent.click(exportButton);
+
+      expect(screen.getByTestId('export-modal')).toBeInTheDocument();
     });
 
     it('shows "New Analysis" button', () => {
       renderWithProviders(
-        <ResultsPanel 
+        <ResultsPanel
           analysisId={MOCK_ANALYSIS_ID}
           showActions
         />
       );
-      
+
       const newAnalysisButton = screen.getByRole('button', { name: /New Analysis/i });
       expect(newAnalysisButton).toBeInTheDocument();
     });
@@ -521,7 +510,7 @@ describe('ResultsPanel Component', () => {
 
   describe('Layout Variants', () => {
     beforeEach(() => {
-      setupMockAnalysisDetail({ 
+      setupMockAnalysisDetail({
         isComplete: true,
         analysis: MOCK_DETAIL_RESPONSE,
         detail: MOCK_DETAIL_RESPONSE,
@@ -532,7 +521,7 @@ describe('ResultsPanel Component', () => {
       renderWithProviders(
         <ResultsPanel analysisId={MOCK_ANALYSIS_ID} />
       );
-      
+
       expect(screen.getByTestId('results-panel')).toBeInTheDocument();
       // Full variant should have score and verdict sections
       expect(screen.getByTestId('results-score')).toBeInTheDocument();
@@ -540,23 +529,23 @@ describe('ResultsPanel Component', () => {
 
     it('renders compact variant correctly', () => {
       renderWithProviders(
-        <ResultsPanel 
+        <ResultsPanel
           analysisId={MOCK_ANALYSIS_ID}
           variant="compact"
         />
       );
-      
+
       expect(screen.getByTestId('results-panel')).toBeInTheDocument();
     });
 
     it('renders card variant correctly', () => {
       renderWithProviders(
-        <ResultsPanel 
+        <ResultsPanel
           analysisId={MOCK_ANALYSIS_ID}
           variant="card"
         />
       );
-      
+
       expect(screen.getByTestId('results-panel')).toBeInTheDocument();
       // Card variant should have a "Details" link
       expect(screen.getByRole('button', { name: /Details/i })).toBeInTheDocument();
@@ -567,7 +556,7 @@ describe('ResultsPanel Component', () => {
 
   describe('Accessibility', () => {
     beforeEach(() => {
-      setupMockAnalysisDetail({ 
+      setupMockAnalysisDetail({
         isComplete: true,
         analysis: MOCK_DETAIL_RESPONSE,
         detail: MOCK_DETAIL_RESPONSE,
@@ -578,7 +567,7 @@ describe('ResultsPanel Component', () => {
       const { container } = renderWithProviders(
         <ResultsPanel analysisId={MOCK_ANALYSIS_ID} />
       );
-      
+
       await checkAccessibility(container);
     });
 
@@ -586,7 +575,7 @@ describe('ResultsPanel Component', () => {
       renderWithProviders(
         <ResultsPanel analysisId={MOCK_ANALYSIS_ID} />
       );
-      
+
       expect(screen.getByTestId('results-panel')).toBeInTheDocument();
       expect(screen.getByTestId('results-score')).toBeInTheDocument();
       expect(screen.getByTestId('results-verdict')).toBeInTheDocument();
@@ -596,16 +585,12 @@ describe('ResultsPanel Component', () => {
       renderWithProviders(
         <ResultsPanel analysisId={MOCK_ANALYSIS_ID} showActions />
       );
-      
-      const downloadButton = screen.getByRole('button', { name: /Download Report/i });
-      const shareButton = screen.getByRole('button', { name: /Share/i });
-      
-      // Buttons should be focusable
-      downloadButton.focus();
-      expect(document.activeElement).toBe(downloadButton);
-      
-      shareButton.focus();
-      expect(document.activeElement).toBe(shareButton);
+
+      const exportButton = screen.getByRole('button', { name: /Export/i });
+
+      // Button should be focusable
+      exportButton.focus();
+      expect(document.activeElement).toBe(exportButton);
     });
   });
 
@@ -613,7 +598,7 @@ describe('ResultsPanel Component', () => {
 
   describe('Responsive Behavior', () => {
     beforeEach(() => {
-      setupMockAnalysisDetail({ 
+      setupMockAnalysisDetail({
         isComplete: true,
         analysis: MOCK_DETAIL_RESPONSE,
         detail: MOCK_DETAIL_RESPONSE,
@@ -623,22 +608,22 @@ describe('ResultsPanel Component', () => {
     it('adapts to mobile viewports', () => {
       global.innerWidth = 375;
       global.dispatchEvent(new Event('resize'));
-      
+
       renderWithProviders(
         <ResultsPanel analysisId={MOCK_ANALYSIS_ID} />
       );
-      
+
       expect(screen.getByTestId('results-panel')).toBeInTheDocument();
     });
 
     it('adapts to tablet viewports', () => {
       global.innerWidth = 768;
       global.dispatchEvent(new Event('resize'));
-      
+
       renderWithProviders(
         <ResultsPanel analysisId={MOCK_ANALYSIS_ID} />
       );
-      
+
       expect(screen.getByTestId('results-panel')).toBeInTheDocument();
     });
   });
@@ -651,7 +636,7 @@ describe('ResultsPanelSkeleton', () => {
     renderWithProviders(
       <ResultsPanelSkeleton variant="full" />
     );
-    
+
     expect(screen.getByTestId('results-panel-skeleton')).toBeInTheDocument();
   });
 
@@ -659,7 +644,7 @@ describe('ResultsPanelSkeleton', () => {
     renderWithProviders(
       <ResultsPanelSkeleton variant="compact" />
     );
-    
+
     expect(screen.getByTestId('gauge-skeleton')).toBeInTheDocument();
     expect(screen.getByTestId('verdict-skeleton')).toBeInTheDocument();
   });
@@ -668,29 +653,29 @@ describe('ResultsPanelSkeleton', () => {
     const { container } = renderWithProviders(
       <ResultsPanelSkeleton variant="card" />
     );
-    
+
     expect(container.querySelector('.animate-pulse')).toBeInTheDocument();
   });
 
   it('shows breakdown skeleton when showBreakdown is true', () => {
     renderWithProviders(
-      <ResultsPanelSkeleton 
+      <ResultsPanelSkeleton
         variant="full"
         showBreakdown
       />
     );
-    
+
     expect(screen.getByTestId('breakdown-skeleton')).toBeInTheDocument();
   });
 
   it('shows explanation skeleton when showExplanation is true', () => {
     renderWithProviders(
-      <ResultsPanelSkeleton 
+      <ResultsPanelSkeleton
         variant="full"
         showExplanation
       />
     );
-    
+
     expect(screen.getByTestId('explanation-skeleton')).toBeInTheDocument();
   });
 });

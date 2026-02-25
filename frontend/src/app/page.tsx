@@ -258,7 +258,7 @@ export default function LandingPage() {
           >
             Deepfake Detection <br />
             <span className="text-white text-xl md:text-5xl lg:text-6xl">
-              Using Multi Model Analysis
+              Using Multi-Model AI Analysis
             </span>
           </motion.h1>
 
@@ -317,27 +317,81 @@ export default function LandingPage() {
                   className="flex flex-col items-center text-center relative z-10 group"
                 >
                   <div className="relative mb-6">
+                    {/* Outer rotating ring */}
+                    <motion.div
+                      animate={{ rotate: 360 }}
+                      transition={{ repeat: Infinity, duration: 8, ease: 'linear' }}
+                      className="absolute inset-0 w-28 h-28 rounded-full border border-dashed border-argus-accent-cyan/20"
+                    />
+                    
                     <motion.div
                       initial={{ opacity: 0 }}
                       whileInView={{ opacity: 1 }}
                       viewport={{ once: true }}
                       transition={{ delay: index * 0.15 + 0.3, duration: 0.5 }}
-                      className="w-28 h-28 rounded-full bg-gradient-to-b from-argus-surface to-transparent border border-argus-surface flex items-center justify-center backdrop-blur-sm shadow-[inset_0_0_20px_rgba(56,189,248,0.05)] group-hover:shadow-[0_0_25px_rgba(56,189,248,0.3)] transition-shadow duration-500"
+                      className="w-28 h-28 rounded-full bg-gradient-to-b from-argus-surface to-transparent border border-argus-surface flex items-center justify-center backdrop-blur-sm shadow-[inset_0_0_20px_rgba(56,189,248,0.05)] group-hover:shadow-[0_0_25px_rgba(56,189,248,0.3)] transition-shadow duration-500 relative overflow-hidden"
                     >
+                      {/* Inner pulsing glow */}
+                      <motion.div
+                        animate={{ 
+                          opacity: [0.3, 0.6, 0.3],
+                          scale: [0.8, 1.2, 0.8]
+                        }}
+                        transition={{ repeat: Infinity, duration: 2, ease: 'easeInOut' }}
+                        className="absolute inset-0 bg-gradient-radial from-argus-accent-cyan/20 to-transparent"
+                      />
+                      
                       {/* Animated icon per step */}
                       {index === 0 && (
-                        <motion.div animate={{ y: [0, -5, 0] }} transition={{ repeat: Infinity, duration: 2, ease: 'easeInOut' }}>
+                        <motion.div 
+                          animate={{ 
+                            y: [0, -8, 0],
+                            scale: [1, 1.1, 1]
+                          }} 
+                          transition={{ repeat: Infinity, duration: 2, ease: 'easeInOut' }}
+                          className="relative"
+                        >
+                          <motion.div
+                            animate={{ opacity: [0, 1, 0] }}
+                            transition={{ repeat: Infinity, duration: 1.5, delay: 0.5 }}
+                            className="absolute -top-2 left-1/2 -translate-x-1/2 w-1 h-3 bg-argus-accent-cyan/50 rounded-full"
+                          />
                           <step.icon size={36} className="text-argus-accent-cyan opacity-80" />
                         </motion.div>
                       )}
                       {index === 1 && (
-                        <motion.div animate={{ y: [-5, 5, -5] }} transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }}>
+                        <motion.div 
+                          className="relative"
+                          animate={{ rotate: [0, 5, -5, 0] }}
+                          transition={{ repeat: Infinity, duration: 2, ease: 'easeInOut' }}
+                        >
+                          <motion.div
+                            animate={{ scale: [1, 1.5, 1], opacity: [0.5, 0, 0.5] }}
+                            transition={{ repeat: Infinity, duration: 1.5 }}
+                            className="absolute inset-0 bg-argus-accent-cyan/20 rounded-full"
+                          />
                           <step.icon size={36} className="text-argus-accent-cyan opacity-80" />
+                          {/* Scanning lines */}
+                          <motion.div
+                            animate={{ y: [-15, 15, -15], opacity: [0, 1, 0] }}
+                            transition={{ repeat: Infinity, duration: 2 }}
+                            className="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-argus-accent-cyan to-transparent"
+                          />
                         </motion.div>
                       )}
                       {index === 2 && (
-                        <motion.div animate={{ scale: [1, 1.15, 1] }} transition={{ repeat: Infinity, duration: 2.5, ease: 'easeInOut' }}>
+                        <motion.div 
+                          className="relative"
+                          animate={{ scale: [1, 1.15, 1] }} 
+                          transition={{ repeat: Infinity, duration: 2.5, ease: 'easeInOut' }}
+                        >
                           <step.icon size={36} className="text-argus-accent-cyan opacity-80" />
+                          {/* Checkmark pulse */}
+                          <motion.div
+                            animate={{ scale: [0.5, 1.5, 0.5], opacity: [1, 0, 1] }}
+                            transition={{ repeat: Infinity, duration: 2 }}
+                            className="absolute -bottom-1 -right-1 w-3 h-3 bg-green-500 rounded-full"
+                          />
                         </motion.div>
                       )}
                     </motion.div>
@@ -410,40 +464,120 @@ export default function LandingPage() {
                     viewport={{ once: true }}
                     transition={{ delay: index * 0.1 + 0.2, duration: 0.4 }}
                     whileHover={{ scale: 1.15 }}
-                    className="w-16 h-16 rounded-2xl flex items-center justify-center mb-5 bg-white/5 border border-white/10"
+                    className="w-16 h-16 rounded-2xl flex items-center justify-center mb-5 bg-white/5 border border-white/10 relative overflow-hidden"
                     style={{
                       boxShadow: `0 0 25px ${feature.glowColor}`,
                     }}
                   >
+                    {/* Animated background glow */}
+                    <motion.div
+                      animate={{ 
+                        opacity: [0.2, 0.5, 0.2],
+                        scale: [0.8, 1.2, 0.8]
+                      }}
+                      transition={{ repeat: Infinity, duration: 2 + index * 0.5, ease: 'easeInOut' }}
+                      className="absolute inset-0 rounded-2xl"
+                      style={{
+                        background: `radial-gradient(circle, ${feature.glowColor} 0%, transparent 70%)`
+                      }}
+                    />
+                    
                     {/* Unique animation per feature */}
                     {feature.title === 'Text Analysis' && (
-                      <motion.div className="relative" animate={{ opacity: [1, 0.6, 1] }} transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}>
+                      <motion.div 
+                        className="relative" 
+                        animate={{ opacity: [1, 0.6, 1] }} 
+                        transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}
+                      >
                         <feature.icon size={30} className={feature.color} />
+                        {/* Typing cursor effect */}
                         <motion.div
-                          animate={{ opacity: [0, 1, 0] }}
+                          animate={{ opacity: [0, 1, 0], height: ['4px', '12px', '4px'] }}
                           transition={{ repeat: Infinity, duration: 0.8 }}
-                          className="absolute -right-1 bottom-0 w-0.5 h-4 bg-emerald-400 rounded-full"
+                          className="absolute -right-1 bottom-0 w-0.5 bg-emerald-400 rounded-full"
                         />
+                        {/* Floating letters effect */}
+                        <motion.div
+                          animate={{ y: [-5, -15, -5], opacity: [0, 1, 0] }}
+                          transition={{ repeat: Infinity, duration: 2, delay: 0.3 }}
+                          className="absolute -top-2 left-0 text-[8px] text-emerald-400 font-mono"
+                        >
+                          Aa
+                        </motion.div>
                       </motion.div>
                     )}
                     {feature.title === 'Image Analysis' && (
-                      <motion.div animate={{ scale: [1, 1.1, 1], opacity: [0.8, 1, 0.8] }} transition={{ repeat: Infinity, duration: 3, ease: 'easeInOut' }}>
+                      <motion.div 
+                        className="relative"
+                        animate={{ scale: [1, 1.1, 1], opacity: [0.8, 1, 0.8] }} 
+                        transition={{ repeat: Infinity, duration: 3, ease: 'easeInOut' }}
+                      >
                         <feature.icon size={30} className={feature.color} />
+                        {/* Scan line effect */}
+                        <motion.div
+                          animate={{ y: [-12, 12, -12] }}
+                          transition={{ repeat: Infinity, duration: 2, ease: 'linear' }}
+                          className="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-sky-400/50 to-transparent"
+                        />
+                        {/* Corner markers */}
+                        <motion.div
+                          animate={{ opacity: [0.3, 1, 0.3] }}
+                          transition={{ repeat: Infinity, duration: 1.5 }}
+                          className="absolute -top-1 -left-1 w-2 h-2 border-l-2 border-t-2 border-sky-400"
+                        />
+                        <motion.div
+                          animate={{ opacity: [0.3, 1, 0.3] }}
+                          transition={{ repeat: Infinity, duration: 1.5, delay: 0.5 }}
+                          className="absolute -bottom-1 -right-1 w-2 h-2 border-r-2 border-b-2 border-sky-400"
+                        />
                       </motion.div>
                     )}
                     {feature.title === 'Audio Analysis' && (
-                      <motion.div animate={{ scale: [1, 1.08, 0.95, 1.08, 1] }} transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }}>
-                        <feature.icon size={30} className={feature.color} />
+                      <motion.div 
+                        className="relative flex items-center gap-0.5"
+                      >
+                        {/* Sound wave bars */}
+                        {[0, 1, 2, 3, 4].map((i) => (
+                          <motion.div
+                            key={i}
+                            animate={{ 
+                              height: [4, 16 - i * 2, 4],
+                              opacity: [0.5, 1, 0.5]
+                            }}
+                            transition={{ 
+                              repeat: Infinity, 
+                              duration: 0.8 + i * 0.1,
+                              delay: i * 0.1
+                            }}
+                            className="w-1 bg-purple-400 rounded-full"
+                            style={{ height: 4 }}
+                          />
+                        ))}
+                        <feature.icon size={24} className={`${feature.color} ml-1`} />
                       </motion.div>
                     )}
                     {feature.title === 'Video Analysis' && (
                       <motion.div className="relative">
-                        <feature.icon size={30} className={feature.color} />
                         <motion.div
-                          animate={{ opacity: [1, 0.3, 1] }}
+                          animate={{ scale: [1, 1.05, 1] }}
+                          transition={{ repeat: Infinity, duration: 1.5 }}
+                        >
+                          <feature.icon size={30} className={feature.color} />
+                        </motion.div>
+                        {/* Recording indicator */}
+                        <motion.div
+                          animate={{ opacity: [1, 0.3, 1], scale: [1, 1.2, 1] }}
                           transition={{ repeat: Infinity, duration: 1.2 }}
                           className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-red-500 rounded-full shadow-[0_0_6px_rgba(239,68,68,0.8)]"
                         />
+                        {/* Play button pulse */}
+                        <motion.div
+                          animate={{ scale: [0.8, 1.2, 0.8], opacity: [0.5, 0, 0.5] }}
+                          transition={{ repeat: Infinity, duration: 2 }}
+                          className="absolute inset-0 flex items-center justify-center"
+                        >
+                          <div className="w-0 h-0 border-l-[6px] border-l-orange-400/50 border-t-[4px] border-t-transparent border-b-[4px] border-b-transparent ml-1" />
+                        </motion.div>
                       </motion.div>
                     )}
                   </motion.div>

@@ -83,7 +83,7 @@ export const analysisApi = {
     formData.append('generate_report', String(options.generateReport));
     formData.append('generate_heatmaps', String(options.generateHeatmaps));
     formData.append('defense_level', options.defenseLevel);
-    
+
     if (options.modalities && options.modalities.length > 0) {
       formData.append('modalities', options.modalities.join(','));
     }
@@ -169,6 +169,15 @@ export const analysisApi = {
    */
   deleteAnalysis: async (id: string): Promise<void> => {
     await api.delete(`/api/v1/analyze/${id}`);
+  },
+
+  /**
+   * Delete all analyses and their associated data (clear history)
+   * DELETE /api/v1/analyze
+   */
+  deleteAllAnalyses: async (): Promise<{ status: string; deleted_count: number }> => {
+    const response = await api.delete('/api/v1/analyze');
+    return response.data;
   },
 
   /**

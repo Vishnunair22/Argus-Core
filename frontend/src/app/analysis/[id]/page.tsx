@@ -31,9 +31,9 @@ import {
   ScanLine,
   Activity,
   Database,
-  Expand,
   BarChart2,
-  Zap
+  Zap,
+  History
 } from 'lucide-react';
 import { useAudioUX } from '@/hooks/useAudioUX';
 import { cn } from '@/lib/utils';
@@ -49,6 +49,8 @@ import { useUploadStore } from '@/store/uploadStore';
 // Components
 import { AnalysisTimeline } from '@/components/analysis/AnalysisTimeline';
 import { XAIExplanationPanel } from '@/components/xai';
+import { ExportModal } from '@/components/results/ExportModal';
+import { HistoryPanel } from '@/components/results/HistoryPanel';
 
 // Types
 import type { AnalysisStatus, Verdict, TrustScore } from '@/types/analysis';
@@ -274,17 +276,6 @@ function ForensicHeader({ analysisId }: { analysisId: string }) {
             <p className="text-xs text-slate-500 font-mono break-all">{analysisId}</p>
           </div>
         </div>
-
-        <Link href="/">
-          <motion.button
-            whileHover={{ x: -3 }}
-            whileTap={{ scale: 0.95 }}
-            className="flex flex-shrink-0 items-center gap-2 text-sm text-slate-400 hover:text-white transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back
-          </motion.button>
-        </Link>
       </div>
     </header>
   );
@@ -297,6 +288,10 @@ export default function AnalysisPage({ params }: AnalysisPageProps) {
   const router = useRouter();
   const { preview, file, reset } = useUploadStore();
   const [showResults, setShowResults] = useState(false);
+
+  // Navigation State
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [isExportOpen, setIsExportOpen] = useState(false);
 
   // Artificial delay to guarantee animation time
   useEffect(() => {
@@ -369,26 +364,14 @@ export default function AnalysisPage({ params }: AnalysisPageProps) {
     if (!wsConnected) wsReconnect();
   }, [refetch, wsConnected, wsReconnect]);
 
-  const handleDownloadReport = useCallback(() => {
-    const reportUrl = analysis?.report_url || detail?.report_url;
-    if (reportUrl) window.open(reportUrl, '_blank');
-  }, [analysis?.report_url, detail?.report_url]);
-
-  const handleShare = useCallback(() => {
-    if (navigator.share) {
-      navigator.share({
-        title: 'Argus Analysis Result',
-        text: `Deepfake analysis: ${verdictConfig?.label || 'Pending'}`,
-        url: window.location.href,
-      }).catch(() => { });
-    } else {
-      navigator.clipboard.writeText(window.location.href);
-    }
-  }, [verdictConfig]);
-
   const handleHomeReset = useCallback(() => {
     reset();
     router.push('/');
+  }, [reset, router]);
+
+  const handleAnalyzeAgain = useCallback(() => {
+    reset();
+    router.push('/analyze');
   }, [reset, router]);
 
   // ============== LOADING STATE ==============
@@ -574,7 +557,30 @@ export default function AnalysisPage({ params }: AnalysisPageProps) {
         <main className="container py-8 md:py-12">
           <div className="mx-auto max-w-6xl space-y-8" data-testid="analysis-results">
 
-            {/* ═════════ TOP ROW: VERDICT + BREAKDOWN ═════════ */}
+            {/* ═════════ TOP ROW: ACTION BUTTONS ═════════ */}
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="flex flex-wrap items-center justify-center gap-4 mb-4"
+            >
+              <button
+                onClick={() => setIsHistoryOpen(true)}
+                className="flex items-center gap-2 px-5 py-2 rounded-lg bg-slate-950/40 border border-slate-700/50 hover:border-slate-500/80 backdrop-blur-md shadow-[0_0_15px_-5px_rgba(0,0,0,0.5)] hover:shadow-[0_0_20px_-5px_rgba(255,255,255,0.05)] text-slate-300 hover:text-white font-medium transition-all transform hover:scale-[1.02] active:scale-[0.98]"
+              >
+                <History className="h-4 w-4 text-sky-400" />
+                <span className="text-sm">History</span>
+              </button>
+              <button
+                onClick={handleAnalyzeAgain}
+                className="flex items-center gap-2 px-5 py-2 rounded-lg bg-blue-950/20 border border-blue-500/30 hover:border-blue-400/80 backdrop-blur-md shadow-[0_0_15px_-5px_rgba(59,130,246,0.2)] hover:shadow-[0_0_25px_-5px_rgba(59,130,246,0.4)] text-blue-100 hover:text-white font-medium transition-all transform hover:scale-[1.02] active:scale-[0.98]"
+              >
+                <RefreshCw className="h-4 w-4 text-blue-400" />
+                <span className="text-sm">Analyze Again</span>
+              </button>
+            </motion.div>
+
+            {/* ═════════ MAIN ROW: VERDICT + BREAKDOWN ═════════ */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
               {/* Left Column: Verdict Hero */}
               <div className="lg:col-span-5 relative h-full">
@@ -835,43 +841,56 @@ export default function AnalysisPage({ params }: AnalysisPageProps) {
             </div>
 
             {/* ═════════ BOTTOM ROW: XAI PANEL ═════════ */}
-            {isComplete && (
-              <div className="mt-8">
-                <XAIExplanationPanel
-                  analysisId={analysisId}
-                  showModalityTabs
-                  showEvidenceGallery
-                  showReferences
-                  showReproducibility
-                  defaultExpanded
-                />
-              </div>
-            )}
+            <div className="mt-8">
+              <XAIExplanationPanel
+                analysisId={analysisId}
+                showModalityTabs
+                showEvidenceGallery
+                showReferences
+                showReproducibility
+                defaultExpanded
+              />
+            </div>
+
+            {/* ═════════ BOTTOM ROW: ACTION BUTTONS ═════════ */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.8 }}
+              className="mt-12 flex flex-wrap items-center justify-center gap-4"
+            >
+              <button
+                onClick={() => setIsExportOpen(true)}
+                className="flex items-center gap-2 px-6 py-3 rounded-xl bg-transparent hover:bg-blue-500/10 border border-white/10 hover:border-blue-500/50 text-slate-300 hover:text-blue-400 font-medium transition-all transform hover:scale-[1.02] active:scale-[0.98]"
+              >
+                <Download className="h-5 w-5" />
+                <span>Export</span>
+              </button>
+              <button
+                onClick={handleHomeReset}
+                className="flex items-center gap-2 px-6 py-3 rounded-xl bg-transparent hover:bg-blue-500/10 border border-white/10 hover:border-blue-500/50 text-slate-300 hover:text-blue-400 font-medium transition-all transform hover:scale-[1.02] active:scale-[0.98]"
+              >
+                <ArrowRight className="h-5 w-5" />
+                <span>Go to Home</span>
+              </button>
+            </motion.div>
           </div>
         </main>
-
-        {/* ═════════ STICKY ACTIONS BAR ═════════ */}
-        <motion.div
-          initial={{ y: 80 }}
-          animate={{ y: 0 }}
-          transition={{ delay: 1, type: 'spring' as const, stiffness: 200, damping: 25 }}
-          className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/10 bg-background/80 backdrop-blur-2xl"
-        >
-          <div className="container flex items-center justify-center gap-3 py-3">
-            {(analysis?.report_url || detail?.report_url) && (
-              <Button onClick={handleDownloadReport} size="sm" className="gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 shadow-[0_0_15px_rgba(59,130,246,0.3)] hover:shadow-[0_0_25px_rgba(59,130,246,0.5)] transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98]">
-                <Download className="h-4 w-4" /> Report
-              </Button>
-            )}
-            <Button onClick={handleShare} size="sm" className="gap-2 bg-gradient-to-r from-slate-800/90 to-slate-900/90 hover:from-blue-900/90 hover:to-indigo-900/90 border border-blue-500/40 hover:border-blue-400/80 shadow-[0_0_15px_rgba(59,130,246,0.15)] hover:shadow-[0_0_25px_rgba(59,130,246,0.5)] text-slate-100 hover:text-white backdrop-blur-xl transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98]">
-              <Share2 className="h-4 w-4 text-blue-400" /> Share
-            </Button>
-            <Button onClick={handleHomeReset} size="sm" className="gap-2 bg-gradient-to-r from-slate-800/90 to-slate-900/90 hover:from-blue-900/90 hover:to-indigo-900/90 border border-blue-500/40 hover:border-blue-400/80 shadow-[0_0_15px_rgba(59,130,246,0.15)] hover:shadow-[0_0_25px_rgba(59,130,246,0.5)] text-slate-100 hover:text-white backdrop-blur-xl transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98]">
-              <ArrowRight className="h-4 w-4 text-blue-400" /> Go to Home
-            </Button>
-          </div>
-        </motion.div>
       </div>
+
+      {/* ═════════ MODALS & PANELS ═════════ */}
+      <HistoryPanel
+        isOpen={isHistoryOpen}
+        onClose={() => setIsHistoryOpen(false)}
+        currentAnalysisId={analysisId}
+      />
+
+      <ExportModal
+        isOpen={isExportOpen}
+        onClose={() => setIsExportOpen(false)}
+        data={detail}
+        analysisId={analysisId}
+      />
     </div>
   );
 }

@@ -432,6 +432,30 @@ async def list_analyses(
     return analyses
 
 
+@router.delete(
+    "/analyze",
+    summary="Clear analysis history",
+    description="Delete all analysis records across the system.",
+    responses={
+        200: {"description": "History cleared", "content": {"application/json": {"example": {"status": "cleared", "deleted_count": 5}}}},
+        500: {"model": ErrorResponse, "description": "Internal server error"}
+    }
+)
+async def clear_analysis_history(
+    db: DatabaseClient = Depends(get_db)
+):
+    """Clear all analysis records from the database."""
+    try:
+        count = await db.delete_all_analyses()
+        return {"status": "cleared", "deleted_count": count}
+    except Exception as e:
+        logger.error(f"Failed to clear analysis history: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail={"error_code": "CLEAR_FAILED", "message": f"Failed to clear analysis history: {str(e)}"}
+        )
+
+
 # ============== TEXT ANALYSIS ENDPOINT ==============
 
 @router.post(
@@ -766,28 +790,58 @@ async def get_report(
             detail={"error_code": "ANALYSIS_NOT_COMPLETE", "message": "Analysis must be complete to generate report"}
         )
     
-    # Check if report exists
+    # Check if report already exists and not forcing regeneration
     if analysis.report_url and not regenerate:
-        return {"report_url": analysis.report_url}
+        try:
+            report_url = await storage.get_presigned_url(
+                storage.bucket_results,
+                f"results/{analysis_id}/report.pdf",
+                expires_seconds=3600
+            )
+            return {"report_url": report_url}
+        except Exception:
+            logger.info(f"Cached report URL invalid, regenerating for {analysis_id}")
     
-    # Generate report (placeholder - actual implementation in forensics module)
+    # Generate report using ReportGenerator
     report_key = f"results/{analysis_id}/report.pdf"
     
     try:
-        # Generate presigned URL for download
+        from forensics.report import ReportGenerator
+        
+        generator = ReportGenerator()
+        pdf_bytes = await generator.generate(analysis)
+        
+        # Upload PDF to storage
+        await storage.ensure_default_buckets()
+        await storage.upload_file(
+            file=pdf_bytes,
+            bucket=storage.bucket_results,
+            object_key=report_key,
+            content_type="application/pdf"
+        )
+        
+        # Get presigned URL for download
         report_url = await storage.get_presigned_url(
             storage.bucket_results,
             report_key,
             expires_seconds=3600
         )
         
+        # Save report URL to database for future requests
+        try:
+            await db.update_analysis_field(analysis_id, "report_url", report_url)
+        except Exception as db_err:
+            logger.warning(f"Failed to cache report URL: {db_err}")
+        
+        logger.info(f"PDF report generated and uploaded for {analysis_id} ({len(pdf_bytes)} bytes)")
+        
         return {"report_url": report_url}
         
     except Exception as e:
-        logger.warning(f"Report not available: {e}")
+        logger.error(f"Report generation failed for {analysis_id}: {e}", exc_info=True)
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail={"error_code": "REPORT_NOT_FOUND", "message": "Report has not been generated yet"}
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail={"error_code": "REPORT_GENERATION_FAILED", "message": f"Failed to generate report: {str(e)}"}
         )
 
 

@@ -82,3 +82,56 @@ export function playCompletionSound(): void {
     osc2.start(ctx.currentTime + 0.15);
     osc2.stop(ctx.currentTime + 0.4);
 }
+
+/**
+ * Play a short click sound — brief percussive tap.
+ * Use when Export/Share button is pressed.
+ */
+export function playExportClickSound(): void {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const oscillator = ctx.createOscillator();
+    const gainNode = ctx.createGain();
+
+    oscillator.connect(gainNode);
+    gainNode.connect(ctx.destination);
+
+    oscillator.type = 'square';
+    oscillator.frequency.setValueAtTime(600, ctx.currentTime);
+    oscillator.frequency.exponentialRampToValueAtTime(200, ctx.currentTime + 0.08);
+
+    gainNode.gain.setValueAtTime(0.06, ctx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+
+    oscillator.start(ctx.currentTime);
+    oscillator.stop(ctx.currentTime + 0.08);
+}
+
+/**
+ * Play a triumphant download-complete sound — ascending 3-note arpeggio.
+ * Use when file export/download completes.
+ */
+export function playDownloadCompleteSound(): void {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const notes = [
+        { freq: 523.25, time: 0 },       // C5
+        { freq: 659.25, time: 0.12 },     // E5
+        { freq: 783.99, time: 0.24 },     // G5
+    ];
+
+    notes.forEach(({ freq, time }) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + time);
+        gain.gain.setValueAtTime(0.1, ctx.currentTime + time);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + time + 0.2);
+        osc.start(ctx.currentTime + time);
+        osc.stop(ctx.currentTime + time + 0.2);
+    });
+}

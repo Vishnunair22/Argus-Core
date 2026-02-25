@@ -248,6 +248,22 @@ class DatabaseClient:
         except Exception as e:
             logger.error(f"Delete analysis failed: {e}")
             raise StorageError("delete_analysis", str(e))
+            
+    async def delete_all_analyses(self) -> int:
+        """
+        Delete all analysis records.
+        
+        Returns:
+            Number of deleted records
+        """
+        try:
+            result = await self.db.analyses.delete_many({})
+            logger.info(f"Deleted {result.deleted_count} analyses")
+            return result.deleted_count
+            
+        except Exception as e:
+            logger.error(f"Delete all analyses failed: {e}")
+            raise StorageError("delete_all_analyses", str(e))
     
     async def list_analyses(
         self,

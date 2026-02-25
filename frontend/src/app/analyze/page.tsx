@@ -317,16 +317,16 @@ export default function AnalyzePage() {
                       )}
 
                       {/* Action Buttons */}
-                      <div className="flex items-center gap-3 w-full">
+                      <div className="flex items-center gap-3 w-full mt-2">
                         {/* Change Upload */}
                         <motion.button
                           whileHover={{ scale: 1.02 }}
                           whileTap={{ scale: 0.98 }}
                           onClick={handleChangeUpload}
                           disabled={isSubmitting}
-                          className="flex-[1] flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-white/[0.04] backdrop-blur-sm border border-white/10 text-slate-300 hover:text-white hover:bg-white/[0.08] hover:border-white/20 transition-all duration-200 text-sm font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="flex-[1] flex items-center justify-center gap-2 h-12 px-5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 backdrop-blur-md border border-white/10 text-slate-200 hover:text-white transition-all duration-300 text-sm font-medium shadow-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          <RefreshCw size={14} />
+                          <RefreshCw size={16} />
                           <span>Change Upload</span>
                         </motion.button>
 
@@ -336,21 +336,21 @@ export default function AnalyzePage() {
                           whileTap={{ scale: 0.98 }}
                           onClick={handleBeginAnalysis}
                           disabled={isSubmitting}
-                          className="flex-[1.5] flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-gradient-to-r from-blue-500 to-indigo-500 text-white font-semibold text-sm shadow-[0_0_15px_rgba(8,145,178,0.3)] hover:shadow-[0_0_25px_rgba(8,145,178,0.5)] transition-all duration-300 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                          className="flex-[1.5] flex items-center justify-center gap-2 h-12 px-6 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-semibold text-base shadow-[0_0_20px_-5px_rgba(56,189,248,0.5)] hover:shadow-[0_0_30px_-5px_rgba(56,189,248,0.6)] transition-all duration-300 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                         >
                           {isSubmitting ? (
                             <>
                               <motion.div
                                 animate={{ rotate: 360 }}
                                 transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
-                                className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full"
+                                className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full"
                               />
                               <span>Analyzing...</span>
                             </>
                           ) : (
                             <>
                               <span>Begin Analysis</span>
-                              <ArrowRight size={16} />
+                              <ArrowRight size={18} />
                             </>
                           )}
                         </motion.button>

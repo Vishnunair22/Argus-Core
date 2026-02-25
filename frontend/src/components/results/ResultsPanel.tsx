@@ -25,13 +25,12 @@
 
 'use client';
 
-import React, { useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
-import { 
-  Download, 
-  Share2, 
-  RefreshCw, 
+import {
+  Download,
+  RefreshCw,
   ExternalLink,
   Info,
   Clock,
@@ -58,12 +57,16 @@ import { ScoreBreakdown as ScoreBreakdownComponent, ScoreBreakdownSkeleton } fro
 import { ExplanationPanel, ExplanationPanelSkeleton } from './ExplanationPanel';
 
 // Hooks
-import { useAnalysisDetail, useReport } from '@/hooks/useAnalysisDetail';
+import { useAnalysisDetail } from '@/hooks/useAnalysisDetail';
+
+// Export Modal
+import { ExportModal } from './ExportModal';
+import { playExportClickSound } from '@/utils/audio';
 
 // Types
-import type { 
-  AnalysisDetailResponse, 
-  TrustScore, 
+import type {
+  AnalysisDetailResponse,
+  TrustScore,
   Verdict,
   Explanation,
   VideoResult,
@@ -91,10 +94,6 @@ export interface ResultsPanelProps {
   showBreakdown?: boolean;
   /** Whether to show explanation */
   showExplanation?: boolean;
-  /** Callback when download report is clicked */
-  onDownloadReport?: () => void;
-  /** Callback when share is clicked */
-  onShare?: () => void;
 }
 
 /**
@@ -106,8 +105,6 @@ interface ResultsPanelContentProps {
   showActions: boolean;
   showBreakdown: boolean;
   showExplanation: boolean;
-  onDownloadReport?: () => void;
-  onShare?: () => void;
   className?: string;
 }
 
@@ -138,8 +135,6 @@ export function ResultsPanel({
   showActions = true,
   showBreakdown = true,
   showExplanation = true,
-  onDownloadReport,
-  onShare,
 }: ResultsPanelProps) {
   // Fetch analysis data
   const {
@@ -157,8 +152,8 @@ export function ResultsPanel({
 
   if (isLoading || isDetailLoading) {
     return (
-      <ResultsPanelSkeleton 
-        className={className} 
+      <ResultsPanelSkeleton
+        className={className}
         variant={variant}
         showBreakdown={showBreakdown}
         showExplanation={showExplanation}
@@ -170,7 +165,7 @@ export function ResultsPanel({
 
   if (error && !analysis && !detail) {
     return (
-      <div 
+      <div
         className={cn('space-y-4', className)}
         data-testid="results-panel-error"
       >
@@ -179,9 +174,9 @@ export function ResultsPanel({
           <AlertTitle>Failed to Load Results</AlertTitle>
           <AlertDescription className="mt-2">
             <p>{error.message || 'Unable to fetch analysis results.'}</p>
-            <Button 
-              variant="outline" 
-              size="sm" 
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => refetch()}
               className="mt-3"
             >
@@ -198,7 +193,7 @@ export function ResultsPanel({
 
   if (isFailed) {
     return (
-      <div 
+      <div
         className={cn('space-y-4', className)}
         data-testid="results-panel-failed"
       >
@@ -207,8 +202,8 @@ export function ResultsPanel({
           <AlertTitle>Analysis Failed</AlertTitle>
           <AlertDescription className="mt-2">
             <p>
-              {analysis?.explanation?.summary || 
-               'The analysis could not be completed. Please try again with a different file.'}
+              {analysis?.explanation?.summary ||
+                'The analysis could not be completed. Please try again with a different file.'}
             </p>
             <div className="flex gap-2 mt-3">
               <Link href="/analyze">
@@ -227,7 +222,7 @@ export function ResultsPanel({
 
   if (!isComplete || !analysis) {
     return (
-      <div 
+      <div
         className={cn('space-y-4', className)}
         data-testid="results-panel-pending"
       >
@@ -264,8 +259,6 @@ export function ResultsPanel({
       showActions={showActions}
       showBreakdown={showBreakdown}
       showExplanation={showExplanation}
-      onDownloadReport={onDownloadReport}
-      onShare={onShare}
       className={className}
     />
   );
@@ -282,8 +275,6 @@ function ResultsPanelContent({
   showActions,
   showBreakdown,
   showExplanation,
-  onDownloadReport,
-  onShare,
   className,
 }: ResultsPanelContentProps) {
   // Extract data
@@ -291,43 +282,21 @@ function ResultsPanelContent({
   const verdict = data.verdict || (trustScore ? getVerdictFromScore(trustScore.overall) : 'uncertain');
   const explanation = data.explanation;
 
-  // Get report URL
-  const { data: reportData, isLoading: reportLoading } = useReport(data.analysis_id, {
-    enabled: showActions && !!data.report_url,
-  });
+  // Export modal state
+  const [isExportOpen, setIsExportOpen] = useState(false);
 
   // ============== HANDLERS ==============
 
-  const handleDownloadReport = useCallback(() => {
-    if (onDownloadReport) {
-      onDownloadReport();
-    } else {
-      const url = reportData?.reportUrl || data.report_url;
-      if (url) {
-        window.open(url, '_blank');
-      }
-    }
-  }, [onDownloadReport, reportData, data.report_url]);
-
-  const handleShare = useCallback(() => {
-    if (onShare) {
-      onShare();
-    } else if (navigator.share) {
-      navigator.share({
-        title: 'Argus Analysis Result',
-        text: `Deepfake analysis: ${verdict}`,
-        url: window.location.href,
-      }).catch(() => {});
-    } else {
-      navigator.clipboard.writeText(window.location.href);
-    }
-  }, [onShare, verdict]);
+  const handleExportClick = useCallback(() => {
+    playExportClickSound();
+    setIsExportOpen(true);
+  }, []);
 
   // ============== CARD VARIANT ==============
 
   if (variant === 'card') {
     return (
-      <Card 
+      <Card
         className={cn('hover:shadow-md transition-shadow', className)}
         data-testid="results-panel"
       >
@@ -369,7 +338,7 @@ function ResultsPanelContent({
 
   if (variant === 'compact') {
     return (
-      <div 
+      <div
         className={cn('space-y-4', className)}
         data-testid="results-panel"
       >
@@ -387,11 +356,11 @@ function ResultsPanelContent({
               />
             )}
             <div className="space-y-2">
-              <VerdictBadge 
-                verdict={verdict} 
-                size="lg" 
-                showIcon 
-                showDescription 
+              <VerdictBadge
+                verdict={verdict}
+                size="lg"
+                showIcon
+                showDescription
               />
             </div>
           </div>
@@ -399,19 +368,9 @@ function ResultsPanelContent({
           {/* Actions */}
           {showActions && (
             <div className="flex gap-2" data-testid="results-actions">
-              {data.report_url && (
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  onClick={handleDownloadReport}
-                  disabled={reportLoading}
-                >
-                  <Download className="h-4 w-4 mr-2" />
-                  Report
-                </Button>
-              )}
-              <Button variant="ghost" size="sm" onClick={handleShare}>
-                <Share2 className="h-4 w-4" />
+              <Button variant="outline" size="sm" onClick={handleExportClick}>
+                <Download className="h-4 w-4 mr-2" />
+                Export
               </Button>
             </div>
           )}
@@ -423,6 +382,14 @@ function ResultsPanelContent({
             {explanation.summary}
           </p>
         )}
+
+        {/* Export Modal */}
+        <ExportModal
+          isOpen={isExportOpen}
+          onClose={() => setIsExportOpen(false)}
+          data={data}
+          analysisId={data.analysis_id}
+        />
       </div>
     );
   }
@@ -430,14 +397,14 @@ function ResultsPanelContent({
   // ============== FULL VARIANT (DEFAULT) ==============
 
   return (
-    <div 
+    <div
       className={cn('space-y-6', className)}
       data-testid="results-panel"
     >
       {/* Main Results Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Score Gauge + Verdict */}
-        <div 
+        <div
           className="lg:col-span-1 space-y-4"
           data-testid="results-score"
         >
@@ -455,10 +422,10 @@ function ResultsPanelContent({
                     showConfidence
                   />
                   <div className="mt-4" data-testid="results-verdict">
-                    <VerdictBadge 
-                      verdict={verdict} 
-                      size="lg" 
-                      showIcon 
+                    <VerdictBadge
+                      verdict={verdict}
+                      size="lg"
+                      showIcon
                       animated
                     />
                   </div>
@@ -520,8 +487,8 @@ function ResultsPanelContent({
                     <h4 className="text-sm font-medium mb-2">Key Findings</h4>
                     <ul className="space-y-2">
                       {explanation.key_findings.map((finding, idx) => (
-                        <li 
-                          key={idx} 
+                        <li
+                          key={idx}
                           className="flex items-start gap-2 text-sm text-muted-foreground"
                         >
                           <CheckCircle2 className="h-4 w-4 mt-0.5 text-primary flex-shrink-0" />
@@ -538,8 +505,8 @@ function ResultsPanelContent({
                     <h4 className="text-sm font-medium mb-2">Recommendations</h4>
                     <ul className="space-y-1.5">
                       {explanation.recommendations.map((rec, idx) => (
-                        <li 
-                          key={idx} 
+                        <li
+                          key={idx}
                           className="flex items-start gap-2 text-sm text-muted-foreground"
                         >
                           <ArrowRight className="h-4 w-4 mt-0.5 text-muted-foreground flex-shrink-0" />
@@ -574,27 +541,13 @@ function ResultsPanelContent({
       {showActions && (
         <>
           <Separator />
-          <div 
+          <div
             className="flex flex-wrap gap-3 justify-end"
             data-testid="results-actions"
           >
-            {data.report_url && (
-              <Button 
-                onClick={handleDownloadReport}
-                disabled={reportLoading}
-                className="gap-2"
-              >
-                {reportLoading ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Download className="h-4 w-4" />
-                )}
-                Download Report
-              </Button>
-            )}
-            <Button variant="outline" onClick={handleShare} className="gap-2">
-              <Share2 className="h-4 w-4" />
-              Share
+            <Button onClick={handleExportClick} className="gap-2">
+              <Download className="h-4 w-4" />
+              Export
             </Button>
             <Link href="/analyze">
               <Button variant="outline" className="gap-2">
@@ -605,6 +558,14 @@ function ResultsPanelContent({
           </div>
         </>
       )}
+
+      {/* Export Modal */}
+      <ExportModal
+        isOpen={isExportOpen}
+        onClose={() => setIsExportOpen(false)}
+        data={data}
+        analysisId={data.analysis_id}
+      />
     </div>
   );
 }
@@ -617,51 +578,51 @@ function ResultsPanelContent({
 function ScoreBreakdown({ breakdown }: { breakdown: ScoreBreakdownType }) {
   const scores = useMemo(() => {
     const items: Array<{ label: string; score: number; weight: number; key: string }> = [];
-    
+
     if (breakdown.video_spatial !== undefined) {
-      items.push({ 
-        label: 'Video (Spatial)', 
-        score: breakdown.video_spatial * 100, 
+      items.push({
+        label: 'Video (Spatial)',
+        score: breakdown.video_spatial * 100,
         weight: breakdown.weights?.video_spatial || 0.3,
         key: 'video_spatial'
       });
     }
     if (breakdown.video_temporal !== undefined) {
-      items.push({ 
-        label: 'Video (Temporal)', 
-        score: breakdown.video_temporal * 100, 
+      items.push({
+        label: 'Video (Temporal)',
+        score: breakdown.video_temporal * 100,
         weight: breakdown.weights?.video_temporal || 0.25,
         key: 'video_temporal'
       });
     }
     if (breakdown.video_lipsync !== undefined) {
-      items.push({ 
-        label: 'Lip Sync', 
-        score: breakdown.video_lipsync * 100, 
+      items.push({
+        label: 'Lip Sync',
+        score: breakdown.video_lipsync * 100,
         weight: breakdown.weights?.video_lipsync || 0.1,
         key: 'video_lipsync'
       });
     }
     if (breakdown.audio !== undefined) {
-      items.push({ 
-        label: 'Audio Analysis', 
-        score: breakdown.audio * 100, 
+      items.push({
+        label: 'Audio Analysis',
+        score: breakdown.audio * 100,
         weight: breakdown.weights?.audio || 0.2,
         key: 'audio'
       });
     }
     if (breakdown.text !== undefined) {
-      items.push({ 
-        label: 'Text Analysis', 
-        score: breakdown.text * 100, 
+      items.push({
+        label: 'Text Analysis',
+        score: breakdown.text * 100,
         weight: breakdown.weights?.text || 0.1,
         key: 'text'
       });
     }
     if (breakdown.metadata !== undefined) {
-      items.push({ 
-        label: 'Metadata', 
-        score: breakdown.metadata * 100, 
+      items.push({
+        label: 'Metadata',
+        score: breakdown.metadata * 100,
         weight: breakdown.weights?.metadata || 0.15,
         key: 'metadata'
       });
@@ -688,7 +649,7 @@ function ScoreBreakdown({ breakdown }: { breakdown: ScoreBreakdownType }) {
               <Badge variant="outline" className="text-xs">
                 {(weight * 100).toFixed(0)}% weight
               </Badge>
-              <span 
+              <span
                 className={cn(
                   'font-semibold tabular-nums',
                   getScoreTextColor(score)
@@ -699,7 +660,7 @@ function ScoreBreakdown({ breakdown }: { breakdown: ScoreBreakdownType }) {
             </div>
           </div>
           <div className="h-2 bg-muted rounded-full overflow-hidden">
-            <div 
+            <div
               className={cn(
                 'h-full rounded-full transition-all duration-700 ease-out',
                 getScoreBarColor(score)

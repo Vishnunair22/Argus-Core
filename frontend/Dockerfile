@@ -12,10 +12,10 @@ RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
 # Copy package files
-COPY package.json yarn.lock ./
+COPY package.json package-lock.json* ./
 
-# Install dependencies
-RUN yarn install --production=false
+# Install dependencies using npm (handles optional dependencies better)
+RUN npm ci --include=dev || npm install
 
 # ============================================
 # Stage 2: Builder
@@ -33,7 +33,7 @@ ENV NEXT_TELEMETRY_DISABLED=1 \
     NODE_ENV=production
 
 # Build the application
-RUN yarn build
+RUN npm run build
 
 # ============================================
 # Stage 3: Runner (Production)

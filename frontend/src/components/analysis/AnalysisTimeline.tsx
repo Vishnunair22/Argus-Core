@@ -183,7 +183,7 @@ const STAGE_STYLES: Record<StageStatus, StageStyles> = {
     icon: 'text-green-500',
     iconBg: 'bg-green-500/10 border-green-500',
     label: 'text-green-600 dark:text-green-400',
-    line: 'bg-green-500',
+    line: 'bg-white',
   },
   error: {
     icon: 'text-destructive',
@@ -247,6 +247,9 @@ export function AnalysisTimeline({
           const isLast = index === PIPELINE_STAGES.length - 1;
           const StageIcon = status === 'active' ? Loader2 : stage.icon;
           
+          // Line should be white if current stage is completed
+          const lineCompleted = status === 'completed';
+          
           return (
             <div 
               key={stage.id}
@@ -254,12 +257,12 @@ export function AnalysisTimeline({
               data-testid={`timeline-stage-${stage.id}`}
               role="listitem"
             >
-              {/* Vertical line */}
+              {/* Vertical line - white when stage is completed */}
               {!isLast && (
                 <div 
                   className={cn(
                     'absolute left-5 top-10 w-0.5 h-full -ml-px',
-                    styles.line
+                    lineCompleted ? 'bg-white' : 'bg-muted'
                   )}
                   aria-hidden="true"
                 />
@@ -322,6 +325,12 @@ export function AnalysisTimeline({
           const StageIcon = status === 'active' ? Loader2 : 
                            status === 'error' && index > 0 ? XCircle : stage.icon;
           
+          // Get the next stage's status to determine line color
+          // Line should be white/green if current stage is completed
+          const nextStatus = isLast ? null : stageStatuses[index + 1];
+          const lineCompleted = status === 'completed';
+          const lineActive = status === 'active' || (nextStatus === 'active' || nextStatus === 'completed');
+          
           return (
             <div 
               key={stage.id}
@@ -368,15 +377,15 @@ export function AnalysisTimeline({
                 </div>
               </div>
               
-              {/* Connecting line */}
+              {/* Connecting line - white/green when current stage is completed */}
               {!isLast && (
                 <div 
                   className={cn(
                     'flex-1 mx-2',
                     compact ? 'h-0.5' : 'h-1',
                     'rounded-full transition-all duration-500',
-                    status === 'completed' ? 'bg-green-500' :
-                    status === 'active' ? 'bg-gradient-to-r from-green-500 to-muted' :
+                    lineCompleted ? 'bg-white' :
+                    status === 'active' ? 'bg-gradient-to-r from-white to-muted' :
                     'bg-muted'
                   )}
                   aria-hidden="true"
@@ -482,7 +491,7 @@ export function SimpleTimeline({
               <div 
                 className={cn(
                   'w-4 h-0.5',
-                  status === 'completed' ? 'bg-green-500' : 'bg-muted'
+                  status === 'completed' ? 'bg-white' : 'bg-muted'
                 )}
               />
             )}

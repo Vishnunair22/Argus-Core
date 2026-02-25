@@ -325,6 +325,7 @@ export interface AnalysisResponse {
   report_url?: string;
   created_at: string;
   completed_at?: string;
+  input?: FileInput;
 }
 
 /**
